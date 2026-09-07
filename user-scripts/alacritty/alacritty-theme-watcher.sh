@@ -5,7 +5,16 @@ set -u
 SYNC="$HOME/.local/bin/alacritty-theme-sync.sh"
 
 # Synchronize once when the service starts.
-"$SYNC"
+#"$SYNC"
+sleep 2
+# Retry the initial synchronization while the desktop portal starts.
+for _ in {1..5}; do
+    if "$SYNC"; then
+        break
+    fi
+
+    sleep 1
+done
 
 # Watch only the XDG desktop portal's appearance settings.
 gdbus monitor \
@@ -14,7 +23,6 @@ gdbus monitor \
     --object-path /org/freedesktop/portal/desktop |
 while IFS= read -r line; do
     # Example signal:
-    #
     # SettingChanged (
     #     'org.freedesktop.appearance',
     #     'color-scheme',

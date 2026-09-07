@@ -20,8 +20,10 @@ text = "#000000"
 #yellow = '#f9ae58'
 
 # Bright colors
-# [colors.bright]
-# black = '#777d95'
+[colors.bright]
+#black = '#595f77'
+black = '#686e86'
+#black = '#777d95'
 #black = '#888888'
 #blue = '#85add6'
 #cyan = '#82c4c4'
