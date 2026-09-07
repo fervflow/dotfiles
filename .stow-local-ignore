@@ -10,6 +10,8 @@
 # or are managed by separate installation scripts
 ^/configs/.*
 ^/scripts/.*
+^/user-scripts/.*
+^/user-services/.*
 
 # Add specific file patterns below if needed
 # Examples:
@@ -19,4 +21,7 @@
 
 # Specific files managed by separate installation scripts
 ^/\.config/alacritty/active-theme\.toml$
+^/\.config/kitty/dark-theme\.auto\.conf$
+^/\.config/kitty/light-theme\.auto\.conf$
+^/\.config/kitty/no-preference-theme\.auto\.conf$
 
