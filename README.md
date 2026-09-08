@@ -17,13 +17,18 @@ First, check out the dotfiles repo in your $HOME directory using git:
 ```shell
 git clone git@github.com/fervflow/dotfiles.git && cd dotfiles
 ```
+or
+```shell
+git clone https://github.com/fervflow/dotfiles.git && cd dotfiles
+```
 
 Then use GNU stow to create symlinks:
 
 ```shell
-stow .
+stow --no-folding -t ~ .
 ```
 
+<del>
 Or, to overwrite into existing files:
 
 ```shell
@@ -35,6 +40,7 @@ Or, in one line:
 ```shell
 stow --adopt . && git restore . && stow -R .
 ```
+</del>
 
 ### Install these packages to avoid zsh warnings and get the correct font:
 ```shell

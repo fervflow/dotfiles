@@ -8,10 +8,10 @@
 # Special directories that shouldn't be stowed
 # These directories contain files that need special handling
 # or are managed by separate installation scripts
-^/configs/.*
-^/scripts/.*
-^/user-scripts/.*
-^/user-services/.*
+^configs
+^scripts
+^user-scripts
+^user-services
 
 # Add specific file patterns below if needed
 # Examples:
@@ -20,8 +20,8 @@
 # .*~$          # Ignore backup files
 
 # Specific files managed by separate installation scripts
-^/\.config/alacritty/active-theme\.toml$
-^/\.config/kitty/dark-theme\.auto\.conf$
-^/\.config/kitty/light-theme\.auto\.conf$
-^/\.config/kitty/no-preference-theme\.auto\.conf$
+^\.config/alacritty/active-theme\.toml$
+^\.config/kitty/dark-theme\.auto\.conf$
+^\.config/kitty/light-theme\.auto\.conf$
+^\.config/kitty/no-preference-theme\.auto\.conf$
 
