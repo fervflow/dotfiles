@@ -9,6 +9,9 @@ MODULE_PACKAGES_FEDORA=(starship)
 MODULE_OMARCHY=safe
 
 module_apply() {
+  manifest_record prompt-starship meta \
+    "$ROOT_DIR/payload/zsh/home/.config/zsh/starship.toml" \
+    "$HOME/.config/zsh/starship.toml" "" ""
   ok "Starship is available"
   printf '  Set DOTFILES_PROMPT=starship to use %s\n' "$HOME/.config/zsh/starship.toml"
 }

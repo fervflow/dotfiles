@@ -144,6 +144,7 @@ remove_module() {
       link) unlink_managed "$target" "$source" ;;
       append) remove_block "$target" "$module" "$extra" ;;
       line) remove_line "$target" "$extra" ;;
+      meta) : ;;
       copy) remove_copy "$target" "$backup" "$extra" ;;
       system)
         if (( ALLOW_SYSTEM )); then

@@ -80,9 +80,14 @@ module_install_deps() {
 
 module_apply() {
   local theme=$HOME/.config/ohmyposh/ferv-theme.toml
-  (( DRY_RUN )) && theme="$ROOT_DIR/payload/zsh/home/.config/ohmyposh/ferv-theme.toml"
-  if [[ ! -r $theme ]]; then
+  local source="$ROOT_DIR/payload/zsh/home/.config/ohmyposh/ferv-theme.toml"
+
+  if [[ ! -r $theme && ! -r $source ]]; then
     warn "the OMP theme is not installed; select the zsh module too"
   fi
+
+  # The theme file itself is linked by the zsh module; record this module as
+  # applied without owning a second copy of the same target.
+  manifest_record prompt-omp meta "$source" "$theme" "" ""
   ok "prompt-omp is ready"
 }
