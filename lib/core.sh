@@ -112,7 +112,7 @@ state_init() {
 
   if (( ! DRY_RUN )); then
     mkdir -p -- "$BACKUP_ROOT" "$LOG_DIR"
-    touch -- "$MANIFEST_FILE"
+    [[ -f $MANIFEST_FILE ]] || : > "$MANIFEST_FILE"
   fi
 }
 
@@ -130,9 +130,6 @@ acquire_lock() {
 backup_session_init() {
   if [[ -z ${BACKUP_SESSION:-} ]]; then
     BACKUP_SESSION=$(date +%Y%m%d-%H%M%S)-$$
-  fi
-  if (( ! DRY_RUN )); then
-    mkdir -p -- "$BACKUP_ROOT/$BACKUP_SESSION"
   fi
 }
 

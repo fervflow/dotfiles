@@ -164,6 +164,12 @@ copy_file() {
   fi
 
   if [[ -e $target || -L $target ]]; then
+    if cmp -s -- "$source" "$target"; then
+      checksum=$(sha256sum -- "$source" | awk '{print $1}')
+      manifest_record "$module" copy "$source" "$target" "" "$checksum"
+      ok "$target (unchanged)"
+      return 0
+    fi
     if (( FORCE )); then
       backup_path "$target" >/dev/null
       backup=$LAST_BACKUP
@@ -195,6 +201,12 @@ system_copy() {
   fi
 
   if [[ -e $target ]]; then
+    if cmp -s -- "$source" "$target"; then
+      checksum=$(sha256sum -- "$source" | awk '{print $1}')
+      manifest_record "$module" system "$source" "$target" "" "$checksum"
+      ok "$target (unchanged)"
+      return 0
+    fi
     if ! diff -u -- "$target" "$source"; then
       confirm "Replace $target with $(basename -- "$source")?" || return 1
     fi

@@ -79,9 +79,12 @@ check "manifest records the link" grep -q $'test\tlink' "$MANIFEST_FILE"
 
 # Re-apply is idempotent and does not duplicate the manifest entry.
 before=$(wc -l < "$MANIFEST_FILE")
+before_sum=$(sha256sum "$MANIFEST_FILE" | awk '{print $1}')
 link_file "$TMP/payload/file" "$HOME/.file" test >/dev/null
 after=$(wc -l < "$MANIFEST_FILE")
+after_sum=$(sha256sum "$MANIFEST_FILE" | awk '{print $1}')
 check "link is idempotent" test "$before" = "$after"
+check "re-apply does not rewrite the manifest" test "$before_sum" = "$after_sum"
 
 # --- conflicts and --force -------------------------------------------------
 

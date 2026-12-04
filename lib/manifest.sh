@@ -19,6 +19,15 @@ manifest_record() {
   (( DRY_RUN )) && return 0
   manifest_init
 
+  # An identical entry is already applied; re-running the installer should not
+  # churn the manifest.
+  if awk -F'\t' -v m="$module" -v s="$strategy" -v src="$source" -v t="$target" \
+       -v b="${backup:--}" -v e="${extra:--}" \
+       '$2 == m && $3 == s && $4 == src && $5 == t && $6 == b && $7 == e { found = 1 }
+        END { exit !found }' "$MANIFEST_FILE"; then
+    return 0
+  fi
+
   # Keep one entry per module/strategy/target. Re-applying a module should not
   # grow the manifest indefinitely.
   local tmp

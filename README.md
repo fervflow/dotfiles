@@ -184,6 +184,9 @@ the relevant command/distro is available. On Omarchy, `grubup` is removed and
 ## Safety model
 
 - Every target is recorded in `~/.local/state/dotfiles/manifest.tsv`.
+- Re-running `apply` is idempotent: matching symlinks and append blocks are left
+  untouched, the manifest is not duplicated, and no backup directory is created
+  unless a target actually needs backing up.
 - Existing targets are never adopted. The default is a conflict; `--force`
   backs up the target first.
 - `remove` only removes entries recorded for that module and refuses to remove

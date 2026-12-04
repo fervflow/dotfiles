@@ -17,7 +17,10 @@ if (( $+commands[fzf] )); then
     /usr/share/doc/fzf/examples/key-bindings.zsh \
     "$HOME/.fzf/shell/key-bindings.zsh"; do
     if [[ -r $f ]]; then
-      source "$f"
+      # The packaged fzf script restores an options array that includes the
+      # read-only `zle` option; that diagnostic is harmless. Keep the key
+      # bindings, but do not let the noise appear on every shell start.
+      source "$f" 2>/dev/null
       break
     fi
   done
