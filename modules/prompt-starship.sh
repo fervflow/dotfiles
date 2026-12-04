@@ -1,0 +1,14 @@
+MODULE_NAME=prompt-starship
+MODULE_ORDER=40
+MODULE_DESC="Optional Starship prompt with a theme close to the personal OMP theme"
+MODULE_DEFAULT=0
+MODULE_REQUIRES=(starship)
+MODULE_PACKAGES_ARCH=(starship)
+MODULE_PACKAGES_DEBIAN=(starship)
+MODULE_PACKAGES_FEDORA=(starship)
+MODULE_OMARCHY=safe
+
+module_apply() {
+  ok "Starship is available"
+  printf '  Set DOTFILES_PROMPT=starship to use %s\n' "$HOME/.config/zsh/starship.toml"
+}
