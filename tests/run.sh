@@ -150,6 +150,18 @@ check "git include block is applied" grep -q 'dotfiles:git:include' "$HOME/.conf
 check_not "git include block is removed" grep -q 'dotfiles:git:include' "$HOME/.config/git/config"
 check "git local config survives removal" grep -q 'Local' "$HOME/.config/git/config"
 
+# --- prompt selection ------------------------------------------------------
+
+mkdir -p "$HOME/.config/zsh"
+printf 'export FOO=bar\nDOTFILES_PROMPT=none\n' > "$HOME/.config/zsh/local.env"
+"$ROOT/bin/dotfiles" prompt starship >/dev/null
+check "prompt command selects starship" grep -q '^DOTFILES_PROMPT=starship$' "$HOME/.config/zsh/local.env"
+check "prompt command preserves other local settings" grep -q '^export FOO=bar$' "$HOME/.config/zsh/local.env"
+check "prompt command removes duplicate selector" test "$(grep -c '^DOTFILES_PROMPT=' "$HOME/.config/zsh/local.env")" = 1
+"$ROOT/bin/dotfiles" prompt starship >/dev/null
+check "prompt selection is idempotent" test "$(grep -c '^DOTFILES_PROMPT=starship$' "$HOME/.config/zsh/local.env")" = 1
+check "prompt status reports the file value" grep -q 'File value:   starship' <("$ROOT/bin/dotfiles" prompt status)
+
 # --- syntax ----------------------------------------------------------------
 
 while IFS= read -r -d '' file; do

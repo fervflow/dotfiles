@@ -35,6 +35,7 @@ DOTFILES_NO_ZSH=1
 ./bin/dotfiles plan [modules...]
 ./bin/dotfiles apply [modules...]
 ./bin/dotfiles remove [modules...]
+./bin/dotfiles prompt [status|starship|ohmyposh|none]
 ./bin/dotfiles repair
 ./bin/dotfiles doctor
 ./bin/dotfiles bench
@@ -64,8 +65,8 @@ applies defaults with `--yes`.
 |---|---|---|
 | `zsh` | yes | zsh entrypoint, layered config, Antidote, F-Sy-H, fzf-tab |
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
-| `prompt-omp` | yes | Oh My Posh binary and personal theme |
-| `prompt-starship` | no | optional Starship with an OMP-like theme |
+| `prompt-omp` | yes | Oh My Posh binary and personal theme; selects OMP |
+| `prompt-starship` | no | optional Starship with an OMP-like theme; selects Starship |
 | `terminal-kitty` | yes | Kitty settings after Omarchy's theme include |
 | `terminal-alacritty` | no | Alacritty config with theme/personal imports |
 | `git` | yes | personal Git settings through an XDG include |
@@ -104,6 +105,19 @@ The repository is the source of truth. Most live files are symlinks into
    ```
 
    For zsh-only changes, `exec zsh` is enough. Kitty auto-reloads its config.
+
+Prompt selection can also be changed without editing files:
+
+```sh
+./bin/dotfiles prompt starship
+./bin/dotfiles prompt ohmyposh
+./bin/dotfiles prompt status
+exec zsh
+```
+
+Applying `prompt-starship` selects Starship; applying `prompt-omp` selects Oh My
+Posh. The manual equivalent is `DOTFILES_PROMPT=starship` in
+`~/.config/zsh/local.env`.
 
 Modules that need explicit action:
 

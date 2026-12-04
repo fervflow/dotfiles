@@ -89,5 +89,6 @@ module_apply() {
   # The theme file itself is linked by the zsh module; record this module as
   # applied without owning a second copy of the same target.
   manifest_record prompt-omp meta "$source" "$theme" "" ""
+  set_prompt_selection ohmyposh || return 1
   ok "prompt-omp is ready"
 }

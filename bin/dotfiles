@@ -20,6 +20,8 @@ source "$ROOT_DIR/lib/os.sh"
 source "$ROOT_DIR/lib/manifest.sh"
 # shellcheck source=../lib/deploy.sh
 source "$ROOT_DIR/lib/deploy.sh"
+# shellcheck source=../lib/prompt.sh
+source "$ROOT_DIR/lib/prompt.sh"
 # shellcheck source=../lib/modules.sh
 source "$ROOT_DIR/lib/modules.sh"
 
@@ -34,6 +36,7 @@ Commands:
   apply [modules...]   Apply selected modules (or an interactive selection)
   remove [modules...]  Remove selected modules using the manifest
   repair               Re-create missing links and append blocks
+  prompt [value]       Show or select the prompt: ohmyposh, starship, none
   doctor               Check dependencies, shell state, and syntax
   bench                Measure bash/zsh startup
   backup               Back up all currently managed targets
@@ -248,6 +251,13 @@ case $CMD in
       info "Repairing $module_name"
       apply_module "$module_name" || warn "repair failed for $module_name"
     done
+    ;;
+  prompt)
+    case ${MODULES[0]:-status} in
+      status|"") prompt_selection_status ;;
+      starship|ohmyposh|omp|none) set_prompt_selection "${MODULES[0]}" ;;
+      *) die "unknown prompt: ${MODULES[0]} (use ohmyposh, starship or none)" ;;
+    esac
     ;;
   doctor)
     doctor
