@@ -6,4 +6,6 @@
 #   DOTFILES_OMARCHY_SHARED=1
 #   export SOME_TOOL_HOME="$HOME/.some-tool"
 
-[[ -r $DOTFILES_ZSH_DIR/local.env ]] && source "$DOTFILES_ZSH_DIR/local.env"
+if [[ -r $DOTFILES_ZSH_DIR/local.env ]]; then
+  source "$DOTFILES_ZSH_DIR/local.env"
+fi

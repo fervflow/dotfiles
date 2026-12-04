@@ -1,18 +1,10 @@
 # dotfiles
 
-A layered, opt-in dotfiles setup for Omarchy, Arch/CachyOS, Fedora and Debian.
+Layered, opt-in dotfiles for Omarchy, Arch/CachyOS, Fedora and Debian.
 
-The important rule:
-
-> **Omarchy owns its layer. This repository owns only the delta.**
-
-The login shell stays **bash** on Omarchy. zsh is the interactive shell, started
-from the terminal or from the `bash-bridge` module. `chsh` is deliberately not
-used.
-
-GNU Stow is no longer used. Stow assumes it owns the target tree, and Omarchy's
-home directory is full of real files that it does not own. This installer uses
-per-file links, append blocks, a manifest and backups instead.
+The rule is simple: **Omarchy owns its layer; this repository owns only the
+delta.** Bash stays the login shell. zsh is the interactive shell. GNU Stow is
+not used.
 
 ## Quick start
 
@@ -25,33 +17,15 @@ cd dotfiles
 ./bin/dotfiles apply zsh bash-bridge prompt-omp terminal-kitty git
 ```
 
-`apply` checks the selected modules' requirements, shows the missing packages
-for your distro, and asks before installing them. Use `--install-deps` to skip
-that question. The `zsh` module needs `zsh`, `git` and `fzf`; `prompt-omp`
-needs `curl`. On Omarchy these are normally already present.
+`apply` reports missing commands/packages for your distro and asks before
+installing them. `--install-deps` skips that question.
 
-The first zsh start also needs Antidote; the `zsh` module offers to install it
-into `~/.local/share/antidote`.
-
-Open a new terminal after applying. If something goes wrong:
+Open a new terminal afterwards. If the bridge misbehaves:
 
 ```sh
-DOTFILES_NO_ZSH=1          # bypass the bash -> zsh bridge for this shell
+DOTFILES_NO_ZSH=1
 ./bin/dotfiles remove bash-bridge
 ```
-
-For the Alacritty module, an existing `alacritty.toml` is a deliberate conflict:
-review the change and re-run with `--force` to back up and replace it.
-
-For keyd:
-
-```sh
-./bin/dotfiles apply keyd --allow-system
-KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
-```
-
-The default profile is your current live mapping. The `alt` profile is the
-second-keyboard mapping with pause/capslock/right-alt changes.
 
 ## Commands
 
@@ -75,157 +49,105 @@ Useful options:
 -y, --yes            answer yes to confirmation prompts
     --force          back up and replace conflicting targets
     --install-deps   install missing required packages without asking
-    --allow-system   allow system-level modules (keyd)
+    --allow-system   allow system modules (keyd)
     --exclude NAME   exclude a module
-    --no-color
-    --verbose
+    --no-color       disable colors
+    --verbose        print commands
 ```
 
-`plan` is always a dry run. `apply` without module names opens a module picker
-(`gum` when installed) or, with `--yes`, applies the default modules.
+`plan` is always a dry run. `apply` with no modules opens a picker (`gum`), or
+applies defaults with `--yes`.
 
-## What is managed
+## Modules
 
 | Module | Default | Purpose |
 |---|---|---|
 | `zsh` | yes | zsh entrypoint, layered config, Antidote, F-Sy-H, fzf-tab |
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
-| `prompt-omp` | yes | Oh My Posh binary and the personal OMP theme |
+| `prompt-omp` | yes | Oh My Posh binary and personal theme |
 | `prompt-starship` | no | optional Starship with an OMP-like theme |
-| `terminal-kitty` | yes | personal Kitty fragment layered after Omarchy's theme include |
+| `terminal-kitty` | yes | Kitty settings after Omarchy's theme include |
 | `terminal-alacritty` | no | Alacritty config with theme/personal imports |
 | `git` | yes | personal Git settings through an XDG include |
-| `keyd` | no | system keyd mapping; `KEYD_PROFILE=alt` selects the second profile |
+| `keyd` | no | keyd mapping; `KEYD_PROFILE=alt` selects the second profile |
 
-The old Alacritty KDE/portal theme-sync scripts are still present as legacy
-files; they are not applied by any default module. The Apple keyboard script
-also remains a legacy, explicit system helper.
+The old Alacritty KDE/portal theme-sync scripts and the Apple keyboard script
+remain legacy, explicit files. They are not applied by default.
 
-## Layout
+## How to change values
 
-```text
-bin/dotfiles                    installer entrypoint
-lib/                            core, OS/package helpers, manifest, deploy
-modules/                        one small bash file per module
-payload/zsh/home/               files linked into $HOME
-tests/                          installer tests
-```
+The repository is the source of truth. Most live files are symlinks into
+`payload/`, so editing either side edits the same file.
 
-Inside the zsh payload:
+1. **Tracked values** — edit the file under `payload/`.
+   - Kitty fonts/cursor: `payload/terminal-kitty/home/.config/kitty/fer.conf`
+   - zsh aliases: `payload/zsh/home/.config/zsh/conf.d/50-aliases.zsh`
+   - prompt theme: `payload/zsh/home/.config/ohmyposh/ferv-theme.toml`
+   - new file: add it under the module's `payload/.../home/` tree, then run
+     `./bin/dotfiles apply <module>` so the new symlink is created.
 
-```text
-~/.zshrc
-~/.zprofile
-~/.config/zsh/
-  plugins.txt
-  starship.toml
-  completions/_omarchy          vendored MIT completion, no omarchy-zsh dependency
-  conf.d/
-    00-local-env.zsh
-    01-omarchy.zsh
-    05-exports.zsh
-    10-options.zsh
-    20-completion.zsh
-    30-plugins.zsh
-    40-prompt.zsh
-    50-aliases.zsh
-    60-keys.zsh
-    70-tools.zsh
-    90-local.zsh
-  platform/
-    arch.zsh
-    debian.zsh
-    fedora.zsh
-    omarchy.zsh
-```
+2. **Managed append blocks** — `.bashrc`, `kitty.conf` and the Git config get
+   marked `dotfiles:<module>:<name>` blocks. Change the module or its payload
+   and re-apply the module; do not delete the markers manually.
 
-## Customization
+3. **Machine-only values** — use the untracked files:
+   - `~/.config/zsh/local.env` — early settings, e.g. `DOTFILES_PROMPT=starship`
+   - `~/.config/zsh/local.zsh` — late aliases/functions/PATH additions
+   - `~/.config/zsh/local.zsh` has the final word.
 
-Machine-specific settings belong in files that are not tracked:
+4. **After editing**:
 
-- `~/.config/zsh/local.env` — early settings, sourced before prompt/options.
-  Example: `DOTFILES_PROMPT=starship`
-- `~/.config/zsh/local.zsh` — late aliases/functions, sourced last.
+   ```sh
+   ./bin/dotfiles plan <module>
+   ./bin/dotfiles apply <module>
+   ./bin/dotfiles status
+   ```
 
-Do not edit files under `/usr/share/omarchy`: they belong to the package and
-are replaced on update.
+   For zsh-only changes, `exec zsh` is enough. Kitty auto-reloads its config.
 
-### Prompt choice
-
-Oh My Posh is the default:
+Modules that need explicit action:
 
 ```sh
-# usually nothing to do; prompt-omp is a default module
+# keyd: current mapping is the default profile
+./bin/dotfiles apply keyd --allow-system
+
+# keyd: second keyboard mapping
+KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
+
+# Alacritty: existing alacritty.toml is a deliberate conflict
+./bin/dotfiles apply terminal-alacritty --force
 ```
 
-Starship is opt-in:
-
-```zsh
-# ~/.config/zsh/local.env
-DOTFILES_PROMPT=starship
-```
-
-Then select `prompt-starship` when applying. The OMP-like Starship theme lives
-at `~/.config/zsh/starship.toml`; it is not copied over Omarchy's
-`~/.config/starship.toml`.
-
-### Omarchy notes
-
-- Keep bash as the login shell. Do not run `chsh`.
-- The `bash-bridge` module appends a marked block to `~/.bashrc`; it is safe to
-  remove and re-apply.
-- `omarchy update` is used for system updates. Do not use raw pacman as
-  `update` on Omarchy.
-- `omarchy-reinstall-configs` is destructive: it copies `/etc/skel` over your
-  home. Run `./bin/dotfiles repair` afterwards to restore managed links and
-  append blocks.
-- The repository vendors `_omarchy` completion from `omarchy-zsh 1.5.0` (MIT)
-  so Omarchy command completion works without a hard dependency on the package.
-  The license is in `payload/zsh/LICENSE.omarchy-zsh`.
-- If you want Omarchy's optional shared aliases/functions too, set
-  `DOTFILES_OMARCHY_SHARED=1` in `local.env`. This requires `omarchy-zsh` and
-  stays off by default.
-
-### Other distributions
-
-The installer detects Arch/CachyOS, Debian/Ubuntu and Fedora. Package
-installation is handled by `pacman`, `apt` or `dnf`; Omarchy uses
-`omarchy pkg add`. Only the current machine is tested during development; the
-other platform fragments are written and guarded but deliberately not exercised
-yet.
-
-The shared aliases source a platform fragment at runtime. `update`, `fixpacman`,
-`cleanup`, `grubup`, `mirror`, `hw`, `big`, `rip` and `gitpkg` only exist when
-the relevant command/distro is available. On Omarchy, `grubup` is removed and
-`update` is `omarchy update`.
-
-## Safety model
+## Safety and idempotency
 
 - Every target is recorded in `~/.local/state/dotfiles/manifest.tsv`.
-- Re-running `apply` is idempotent: matching symlinks and append blocks are left
-  untouched, the manifest is not duplicated, and no backup directory is created
-  unless a target actually needs backing up.
-- Existing targets are never adopted. The default is a conflict; `--force`
-  backs up the target first.
-- `remove` only removes entries recorded for that module and refuses to remove
-  a symlink that no longer points at the managed payload.
-- `append` blocks are marked and replaced idempotently.
-- `plan` and `--dry-run` do not write targets.
-- System-level modules require `--allow-system`; `keyd` also reloads the service.
-- Backups live in `~/.local/state/dotfiles/backups/<timestamp>/`.
+- Re-running `apply` is idempotent: links, append blocks and the manifest are
+  not duplicated, and no backup is created unless a target needs one.
+- Existing non-managed files are never adopted; use `--force` to back them up.
+- `remove` only removes recorded entries and never deletes modified files.
+- Backups: `~/.local/state/dotfiles/backups/<timestamp>/`.
+- System modules require `--allow-system`.
+
+## Omarchy
+
+- Keep bash as the login shell. Do not use `chsh`.
+- `omarchy update` is used for updates on Omarchy.
+- `omarchy-reinstall-configs` is destructive; run `./bin/dotfiles repair`
+  afterwards.
+- Do not edit `/usr/share/omarchy`; it belongs to the package.
+- The vendored `_omarchy` completion is MIT, from `omarchy-zsh 1.5.0`.
 
 ## Troubleshooting
 
-If zsh prints `command not found: _complete`, `_ignored` or `_setup` when you
-press Tab, the completion cache was generated with an incomplete `fpath`.
-Remove it and open a new shell:
+If zsh prints `command not found: _complete`, `_ignored` or `_setup` on Tab,
+remove the stale completion cache:
 
 ```sh
 rm -f ~/.cache/zsh/zcompdump-*
 exec zsh
 ```
 
-The current config avoids the old `compinit -C` cache path that caused this.
+The current config avoids the old `compinit -C` path that caused this.
 
 ## Tests
 
@@ -233,4 +155,4 @@ The current config avoids the old `compinit -C` cache path that caused this.
 ./tests/run.sh
 ```
 
-The tests use a temporary `HOME`, so they do not touch the real configuration.
+Tests use a temporary `HOME` and do not touch the real configuration.
