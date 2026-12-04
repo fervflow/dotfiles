@@ -123,6 +123,31 @@ check "bash bridge block is applied" grep -q 'dotfiles:bash-bridge:shell' "$HOME
 "$ROOT/bin/dotfiles" remove bash-bridge >/dev/null
 check_not "bash bridge block is removed" grep -q 'dotfiles:bash-bridge:shell' "$HOME/.bashrc"
 
+# --- terminal-kitty --------------------------------------------------------
+
+mkdir -p "$HOME/.config/kitty"
+printf 'include ~/.local/state/omarchy/current/theme/kitty.conf\n' > "$HOME/.config/kitty/kitty.conf"
+"$ROOT/bin/dotfiles" apply terminal-kitty >/dev/null
+check "kitty fragment is linked" test -L "$HOME/.config/kitty/fer.conf"
+check "kitty include block is applied" grep -q 'dotfiles:terminal-kitty:fer' "$HOME/.config/kitty/kitty.conf"
+"$ROOT/bin/dotfiles" apply terminal-kitty >/dev/null
+check "kitty block is idempotent" test "$(grep -c '^# >>> dotfiles:terminal-kitty:fer >>>$' "$HOME/.config/kitty/kitty.conf")" = 1
+"$ROOT/bin/dotfiles" remove terminal-kitty >/dev/null
+check_not "kitty include block is removed" grep -q 'dotfiles:terminal-kitty:fer' "$HOME/.config/kitty/kitty.conf"
+check "kitty theme include survives removal" grep -q '^include ~/.local/state/omarchy/current/theme/kitty.conf$' "$HOME/.config/kitty/kitty.conf"
+check_not "kitty fragment link is removed" test -L "$HOME/.config/kitty/fer.conf"
+
+# --- git -------------------------------------------------------------------
+
+mkdir -p "$HOME/.config/git"
+printf '[user]\n\tname = Local\n' > "$HOME/.config/git/config"
+"$ROOT/bin/dotfiles" apply git >/dev/null
+check "git personal config is linked" test -L "$HOME/.config/git/fer.gitconfig"
+check "git include block is applied" grep -q 'dotfiles:git:include' "$HOME/.config/git/config"
+"$ROOT/bin/dotfiles" remove git >/dev/null
+check_not "git include block is removed" grep -q 'dotfiles:git:include' "$HOME/.config/git/config"
+check "git local config survives removal" grep -q 'Local' "$HOME/.config/git/config"
+
 # --- syntax ----------------------------------------------------------------
 
 while IFS= read -r -d '' file; do

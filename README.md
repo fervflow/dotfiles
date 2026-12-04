@@ -21,8 +21,8 @@ git clone git@github.com:fervflow/dotfiles.git
 cd dotfiles
 
 ./bin/dotfiles list
-./bin/dotfiles plan zsh bash-bridge prompt-omp
-./bin/dotfiles apply zsh bash-bridge prompt-omp
+./bin/dotfiles plan zsh bash-bridge prompt-omp terminal-kitty git
+./bin/dotfiles apply zsh bash-bridge prompt-omp terminal-kitty git
 ```
 
 `apply` checks the selected modules' requirements, shows the missing packages
@@ -39,6 +39,19 @@ Open a new terminal after applying. If something goes wrong:
 DOTFILES_NO_ZSH=1          # bypass the bash -> zsh bridge for this shell
 ./bin/dotfiles remove bash-bridge
 ```
+
+For the Alacritty module, an existing `alacritty.toml` is a deliberate conflict:
+review the change and re-run with `--force` to back up and replace it.
+
+For keyd:
+
+```sh
+./bin/dotfiles apply keyd --allow-system
+KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
+```
+
+The default profile is your current live mapping. The `alt` profile is the
+second-keyboard mapping with pause/capslock/right-alt changes.
 
 ## Commands
 
@@ -62,7 +75,7 @@ Useful options:
 -y, --yes            answer yes to confirmation prompts
     --force          back up and replace conflicting targets
     --install-deps   install missing required packages without asking
-    --allow-system   allow system-level modules (used by later keyd work)
+    --allow-system   allow system-level modules (keyd)
     --exclude NAME   exclude a module
     --no-color
     --verbose
@@ -79,9 +92,14 @@ Useful options:
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
 | `prompt-omp` | yes | Oh My Posh binary and the personal OMP theme |
 | `prompt-starship` | no | optional Starship with an OMP-like theme |
+| `terminal-kitty` | yes | personal Kitty fragment layered after Omarchy's theme include |
+| `terminal-alacritty` | no | Alacritty config with theme/personal imports |
+| `git` | yes | personal Git settings through an XDG include |
+| `keyd` | no | system keyd mapping; `KEYD_PROFILE=alt` selects the second profile |
 
-The terminal, git, keyd and system-script modules are the next phase. The old
-files for those are still in the repository but are not stowed or applied.
+The old Alacritty KDE/portal theme-sync scripts are still present as legacy
+files; they are not applied by any default module. The Apple keyboard script
+also remains a legacy, explicit system helper.
 
 ## Layout
 
@@ -193,7 +211,7 @@ the relevant command/distro is available. On Omarchy, `grubup` is removed and
   a symlink that no longer points at the managed payload.
 - `append` blocks are marked and replaced idempotently.
 - `plan` and `--dry-run` do not write targets.
-- System-level modules require `--allow-system` (the keyd module will use this).
+- System-level modules require `--allow-system`; `keyd` also reloads the service.
 - Backups live in `~/.local/state/dotfiles/backups/<timestamp>/`.
 
 ## Tests

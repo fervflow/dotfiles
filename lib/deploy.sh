@@ -85,6 +85,56 @@ link_tree() {
   done
 }
 
+
+ensure_line() {
+  local target=$1 line=$2 module=$3 tmp backup=""
+
+  if [[ -f $target ]] && grep -Fqx -- "$line" "$target"; then
+    # Do not record a line we did not add; removal must not delete Omarchy's
+    # own include or a user-managed setting.
+    ok "$target (line present)"
+    return 0
+  fi
+
+  if [[ -e $target || -L $target ]]; then
+    if [[ -d $target && ! -L $target ]]; then
+      warn "conflict: $target is a directory"
+      return 1
+    fi
+    backup_path "$target" >/dev/null
+    backup=$LAST_BACKUP
+  fi
+
+  tmp=$(mktemp)
+  if [[ -f $target ]]; then
+    printf '%s\n' "$line" > "$tmp"
+    cat -- "$target" >> "$tmp"
+  else
+    printf '%s\n' "$line" > "$tmp"
+  fi
+
+  run mkdir -p -- "$(dirname -- "$target")"
+  run mv -- "$tmp" "$target"
+  rm -f -- "$tmp"
+  manifest_record "$module" line "$target" "$target" "$backup" "$line"
+  ok "ensure line in $target"
+}
+
+remove_line() {
+  local target=$1 line=$2 tmp
+
+  [[ -f $target ]] || return 0
+  tmp=$(mktemp)
+  awk -v line="$line" '$0 != line' "$target" > "$tmp"
+  if cmp -s -- "$tmp" "$target"; then
+    rm -f -- "$tmp"
+    return 0
+  fi
+  run mv -- "$tmp" "$target"
+  rm -f -- "$tmp"
+  ok "remove line from $target"
+}
+
 append_block() {
   local target=$1 module=$2 marker=$3 content=$4
   local begin="# >>> dotfiles:${module}:${marker} >>>"
@@ -198,6 +248,11 @@ system_copy() {
   if [[ ! -f $source ]]; then
     error "missing payload file: $source"
     return 1
+  fi
+
+  if (( DRY_RUN )); then
+    info "would install system file $target (requires --allow-system)"
+    return 0
   fi
 
   if [[ -e $target ]]; then

@@ -44,7 +44,7 @@ Options:
   -y, --yes            Answer yes to confirmation prompts
       --force          Back up and replace conflicting targets
       --install-deps   Install missing required packages without asking
-      --allow-system   Allow system-level modules (keyd, modprobe)
+      --allow-system   Allow system-level modules (keyd)
       --exclude NAME   Exclude a module (repeatable)
       --no-color       Disable color output
       --verbose        Print commands before running them

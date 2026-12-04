@@ -1,23 +1,4 @@
-[general]
-live_config_reload = true
-working_directory = "None"
-
-# Import order:
-# 1. Active light/dark theme.
-# 2. Personal color overrides.
-# 3. Keyboard bindings.
-#
-# Missing imports are intentionally tolerated; the installer creates
-# active-theme.toml before Alacritty is used.
-import = [
-    "~/.config/alacritty/active-theme.toml",
-    "~/.config/alacritty/theme-overrides.toml",
-    "~/.config/alacritty/keyboard.toml"
-]
-
-[env]
-# TERM = "xterm-256color"
-# WINIT_X11_SCALE_FACTOR = "1"
+# Personal Alacritty settings, imported by alacritty.toml.
 
 [window]
 dynamic_padding = true
@@ -25,7 +6,6 @@ decorations = "full"
 title = "Alacritty@ferv"
 opacity = 0.82
 blur = false
-# Follow the system decoration variant.
 decorations_theme_variant = "None"
 
 [window.dimensions]
@@ -40,33 +20,27 @@ general = "Alacritty"
 history = 20000
 multiplier = 6
 
-# BELL
 [bell]
 animation = "EaseOutExpo"
 duration = 0
 
-# FONT
 [font]
 size = 12
 builtin_box_drawing = true
 
 [font.normal]
-#family = "CaskaydiaCove NF"
 family = "JetBrainsMono Nerd Font"
 style = "Medium"
 
 [font.bold]
-#family = "CaskaydiaCove NF"
 family = "JetBrainsMono Nerd Font"
 style = "Bold"
 
 [font.italic]
-#family = "CaskaydiaCove NF"
 family = "JetBrainsMono Nerd Font"
 style = "Italic"
 
 [font.bold_italic]
-#family = "CaskaydiaCove NF"
 family = "JetBrainsMono Nerd Font"
 style = "Bold Italic"
 
@@ -74,12 +48,10 @@ style = "Bold Italic"
 x = 0
 y = 0
 
-# SELECTION
 [selection]
 semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
 save_to_clipboard = false
 
-# CURSOR
 [cursor]
 vi_mode_style = "None"
 blink_interval = 650
@@ -91,7 +63,6 @@ thickness = 0.3
 shape = "Beam"
 blinking = "On"
 
-# MOUSE
 [mouse]
 hide_when_typing = true
 
@@ -99,3 +70,9 @@ hide_when_typing = true
 mouse = "Middle"
 action = "PasteSelection"
 
+[colors]
+draw_bold_text_with_bright_colors = true
+
+[colors.cursor]
+cursor = "#f9ae58"
+text = "#000000"
