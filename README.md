@@ -103,8 +103,8 @@ Inside the zsh payload:
   starship.toml
   completions/_omarchy          vendored MIT completion, no omarchy-zsh dependency
   conf.d/
-    00-omarchy.zsh
-    01-local-env.zsh
+    00-local-env.zsh
+    01-omarchy.zsh
     05-exports.zsh
     10-options.zsh
     20-completion.zsh
