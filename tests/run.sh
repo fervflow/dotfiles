@@ -102,7 +102,9 @@ check "force creates a backup" test -n "$(find "$BACKUP_ROOT" -type f -name '.co
 
 printf 'line one\nline two\n' > "$HOME/.append"
 append_block "$HOME/.append" testmod marker $'# content\nstuff' >/dev/null
+cp "$HOME/.append" "$HOME/.append.after1"
 append_block "$HOME/.append" testmod marker $'# content\nstuff' >/dev/null
+check "append is byte-idempotent" cmp -s "$HOME/.append.after1" "$HOME/.append"
 check "append block exists once" test "$(grep -c '^# >>> dotfiles:testmod:marker >>>$' "$HOME/.append")" = 1
 check "append preserves original content" grep -q '^line one$' "$HOME/.append"
 remove_block "$HOME/.append" testmod marker >/dev/null

@@ -21,11 +21,21 @@ manifest_record() {
 
   # An identical entry is already applied; re-running the installer should not
   # churn the manifest.
-  if awk -F'\t' -v m="$module" -v s="$strategy" -v src="$source" -v t="$target" \
-       -v b="${backup:--}" -v e="${extra:--}" \
-       '$2 == m && $3 == s && $4 == src && $5 == t && $6 == b && $7 == e { found = 1 }
-        END { exit !found }' "$MANIFEST_FILE"; then
-    return 0
+  if [[ $strategy == append || $strategy == line || $strategy == link || $strategy == meta ]]; then
+    # These operations can be re-run without a new backup. Keep the original
+    # backup path; an unchanged re-apply should not churn the manifest.
+    if awk -F'\t' -v m="$module" -v s="$strategy" -v src="$source" -v t="$target" -v e="${extra:--}" \
+         '$2 == m && $3 == s && $4 == src && $5 == t && $7 == e { found = 1 }
+          END { exit !found }' "$MANIFEST_FILE"; then
+      return 0
+    fi
+  else
+    if awk -F'\t' -v m="$module" -v s="$strategy" -v src="$source" -v t="$target" \
+         -v b="${backup:--}" -v e="${extra:--}" \
+         '$2 == m && $3 == s && $4 == src && $5 == t && $6 == b && $7 == e { found = 1 }
+          END { exit !found }' "$MANIFEST_FILE"; then
+      return 0
+    fi
   fi
 
   # Keep one entry per module/strategy/target. Re-applying a module should not

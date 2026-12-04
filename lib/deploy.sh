@@ -153,7 +153,9 @@ append_block() {
     : > "$tmp"
   fi
 
-  if [[ -s $tmp ]] && [[ $(tail -c 1 -- "$tmp") != $'\n' ]]; then
+  # Command substitution strips trailing newlines, so an empty result means
+  # the file already ends with one. Use -n to test for a missing newline.
+  if [[ -s $tmp ]] && [[ -n $(tail -c 1 -- "$tmp") ]]; then
     printf '\n' >> "$tmp"
   fi
   printf '%s\n%s\n%s\n' "$begin" "$content" "$end" >> "$tmp"
