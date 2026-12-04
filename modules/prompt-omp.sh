@@ -30,8 +30,8 @@ _install_omp_binary() {
   tmp=$(mktemp -d)
 
   info "Downloading Oh My Posh ${OMP_VERSION} (${asset})"
-  run curl -fsSL -o "$tmp/$asset" "$base/$asset"
-  run curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt"
+  run curl -fsSL -o "$tmp/$asset" "$base/$asset" || return 1
+  run curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt" || return 1
 
   if (( ! DRY_RUN )); then
     expected=$(awk -v asset="$asset" '$2 == asset { print $1 }' "$tmp/checksums.txt")
@@ -44,7 +44,7 @@ _install_omp_binary() {
   fi
 
   run mkdir -p -- "$HOME/.local/bin"
-  run install -m 0755 -- "$tmp/$asset" "$HOME/.local/bin/oh-my-posh"
+  run install -m 0755 -- "$tmp/$asset" "$HOME/.local/bin/oh-my-posh" || return 1
   rm -rf -- "$tmp"
 }
 
