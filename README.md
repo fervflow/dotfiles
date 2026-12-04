@@ -214,6 +214,19 @@ the relevant command/distro is available. On Omarchy, `grubup` is removed and
 - System-level modules require `--allow-system`; `keyd` also reloads the service.
 - Backups live in `~/.local/state/dotfiles/backups/<timestamp>/`.
 
+## Troubleshooting
+
+If zsh prints `command not found: _complete`, `_ignored` or `_setup` when you
+press Tab, the completion cache was generated with an incomplete `fpath`.
+Remove it and open a new shell:
+
+```sh
+rm -f ~/.cache/zsh/zcompdump-*
+exec zsh
+```
+
+The current config avoids the old `compinit -C` cache path that caused this.
+
 ## Tests
 
 ```sh
