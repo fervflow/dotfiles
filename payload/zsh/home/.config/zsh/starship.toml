@@ -1,17 +1,17 @@
 # Starship theme close to the personal Oh My Posh theme.
 #
-# This file is opt-in: set DOTFILES_PROMPT=starship in local.env or the
-# environment. It is used only by the prompt-starship module.
+# This file is opt-in: select it with `./bin/dotfiles prompt starship`.
+# It is used only when DOTFILES_PROMPT=starship.
 #
-# The goal is not pixel-perfect parity with OMP, but the same information:
-# path, git branch/status, a two-line prompt, execution time, language
-# versions and time on the right.
+# The layout mirrors OMP: plain bold-blue path, italic magenta branch,
+# per-status git colors, a two-line prompt, execution time, language versions
+# and time on the right.
 
-add_newline = true
+add_newline = false
 command_timeout = 200
 scan_timeout = 30
 
-format = """[](blue)[$directory]($style)[](blue)$git_branch$git_status
+format = """$directory$git_branch$git_status
 $character"""
 
 right_format = "$cmd_duration$nodejs$python$dart$time"
@@ -28,23 +28,24 @@ repo_root_style = "bold blue"
 repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
 
 [git_branch]
-format = "[$branch]($style) "
-style = "italic magenta"
+format = "[󰘬 $branch]($style) "
+style = "italic bright-purple"
 
 [git_status]
-format = "[$all_status]($style)"
-style = "magenta"
-ahead = "⇡${count} "
-diverged = "⇕⇡${ahead_count}⇣${behind_count} "
-behind = "⇣${count} "
+# No enclosing pill and no single style: each state gets its own color, like
+# the OMP theme.
+format = '''([$conflicted](red)[$staged](green)[$modified](yellow)[$untracked](cyan)[$renamed](blue)[$deleted](red)[$ahead_behind](bright-purple))'''
 conflicted = " "
-up_to_date = "✓ "
-untracked = "? "
+staged = "+"
 modified = " "
+untracked = "? "
+renamed = "» "
+deleted = "✘ "
+up_to_date = ""
 stashed = ""
-staged = ""
-renamed = ""
-deleted = ""
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
 
 [cmd_duration]
 min_time = 1000
@@ -54,7 +55,7 @@ style = "bold yellow"
 [time]
 disabled = false
 time_format = "%T"
-format = "[$time]($style) "
+format = "[ $time]($style) "
 style = "bold blue"
 
 [nodejs]

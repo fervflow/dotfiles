@@ -151,6 +151,19 @@ KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
 - Do not edit `/usr/share/omarchy`; it belongs to the package.
 - The vendored `_omarchy` completion is MIT, from `omarchy-zsh 1.5.0`.
 
+## History
+
+History is not managed by the installer. The new config keeps using
+`~/.zsh_history`. To import old bash history once:
+
+```sh
+cp ~/.zsh_history ~/.zsh_history.bak
+cat ~/.bash_history ~/.zsh_history.bak > ~/.zsh_history
+exec zsh
+```
+
+Check it with `fc -l 1 5` or `Ctrl+R`.
+
 ## Troubleshooting
 
 If zsh prints `command not found: _complete`, `_ignored` or `_setup` on Tab,
