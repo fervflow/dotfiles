@@ -13,10 +13,13 @@ not used.
 git clone git@github.com:fervflow/dotfiles.git
 cd dotfiles
 
-./bin/dotfiles list
-./bin/dotfiles plan zsh bash-bridge prompt-omp mise terminal-kitty git
-./bin/dotfiles apply zsh bash-bridge prompt-omp mise terminal-kitty git
+./dotfiles list
+./dotfiles plan zsh bash-bridge prompt-omp mise terminal-kitty git
+./dotfiles apply zsh bash-bridge prompt-omp mise terminal-kitty git
 ```
+
+`./dotfiles` is a thin wrapper around `bin/dotfiles`, so all commands can be run
+from the repository root.
 
 `apply` reports missing commands/packages for your distro and asks before
 installing them. `--install-deps` skips that question.
@@ -25,23 +28,23 @@ Open a new terminal afterwards. If the bridge misbehaves:
 
 ```sh
 DOTFILES_NO_ZSH=1
-./bin/dotfiles remove bash-bridge
+./dotfiles remove bash-bridge
 ```
 
 ## Commands
 
 ```text
-./bin/dotfiles list
-./bin/dotfiles status
-./bin/dotfiles plan [modules...]
-./bin/dotfiles apply [modules...]
-./bin/dotfiles remove [modules...]
-./bin/dotfiles prompt [status|starship|ohmyposh|none]
-./bin/dotfiles repair
-./bin/dotfiles doctor
-./bin/dotfiles bench
-./bin/dotfiles backup
-./bin/dotfiles menu
+./dotfiles list
+./dotfiles status
+./dotfiles plan [modules...]
+./dotfiles apply [modules...]
+./dotfiles remove [modules...]
+./dotfiles prompt [status|starship|ohmyposh|none]
+./dotfiles repair
+./dotfiles doctor
+./dotfiles bench
+./dotfiles backup
+./dotfiles menu
 ```
 
 Useful options:
@@ -87,7 +90,7 @@ The repository is the source of truth. Most live files are symlinks into
    - zsh aliases: `payload/zsh/home/.config/zsh/conf.d/50-aliases.zsh`
    - prompt theme: `payload/zsh/home/.config/ohmyposh/ferv-theme.toml`
    - new file: add it under the module's `payload/.../home/` tree, then run
-     `./bin/dotfiles apply <module>` so the new symlink is created.
+     `./dotfiles apply <module>` so the new symlink is created.
 
 2. **Managed append blocks** — `.bashrc`, `kitty.conf` and the Git config get
    marked `dotfiles:<module>:<name>` blocks. Change the module or its payload
@@ -101,9 +104,9 @@ The repository is the source of truth. Most live files are symlinks into
 4. **After editing**:
 
    ```sh
-   ./bin/dotfiles plan <module>
-   ./bin/dotfiles apply <module>
-   ./bin/dotfiles status
+   ./dotfiles plan <module>
+   ./dotfiles apply <module>
+   ./dotfiles status
    ```
 
    For zsh-only changes, `exec zsh` is enough. Kitty auto-reloads its config.
@@ -111,9 +114,9 @@ The repository is the source of truth. Most live files are symlinks into
 Prompt selection can also be changed without editing files:
 
 ```sh
-./bin/dotfiles prompt starship
-./bin/dotfiles prompt ohmyposh
-./bin/dotfiles prompt status
+./dotfiles prompt starship
+./dotfiles prompt ohmyposh
+./dotfiles prompt status
 exec zsh
 ```
 
@@ -125,13 +128,13 @@ Modules that need explicit action:
 
 ```sh
 # keyd: current mapping is the default profile
-./bin/dotfiles apply keyd --allow-system
+./dotfiles apply keyd --allow-system
 
 # keyd: second keyboard mapping
-KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
+KEYD_PROFILE=alt ./dotfiles apply keyd --allow-system
 
 # Alacritty: existing alacritty.toml is a deliberate conflict
-./bin/dotfiles apply terminal-alacritty --force
+./dotfiles apply terminal-alacritty --force
 ```
 
 ## Safety and idempotency
@@ -148,7 +151,7 @@ KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
 
 - Keep bash as the login shell. Do not use `chsh`.
 - `omarchy update` is used for updates on Omarchy.
-- `omarchy-reinstall-configs` is destructive; run `./bin/dotfiles repair`
+- `omarchy-reinstall-configs` is destructive; run `./dotfiles repair`
   afterwards.
 - Do not edit `/usr/share/omarchy`; it belongs to the package.
 - The vendored `_omarchy` completion is MIT, from `omarchy-zsh 1.5.0`.
@@ -161,7 +164,7 @@ installer safe there:
 
 ```sh
 DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
-  ./bin/dotfiles --yes apply zsh bash-bridge prompt-omp mise terminal-kitty git
+  ./dotfiles --yes apply zsh bash-bridge prompt-omp mise terminal-kitty git
 ```
 
 - `DOTFILES_SKIP_DEPS=1` never runs a package manager. If a required command is

@@ -125,6 +125,11 @@ check "bash bridge block is applied" grep -q 'dotfiles:bash-bridge:shell' "$HOME
 "$ROOT/bin/dotfiles" remove bash-bridge >/dev/null
 check_not "bash bridge block is removed" grep -q 'dotfiles:bash-bridge:shell' "$HOME/.bashrc"
 
+# --- root wrapper ----------------------------------------------------------
+
+check "root wrapper forwards --version" bash -c \
+  "'$ROOT/dotfiles' --version | grep -q '^dotfiles '"
+
 # --- module metadata -------------------------------------------------------
 
 check "module list includes mise" bash -c \

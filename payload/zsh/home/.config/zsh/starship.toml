@@ -61,7 +61,7 @@ style = "bold blue"
 [nodejs]
 format = "[$symbol($version)]($style) "
 style = "green"
-symbol = "⬢ "
+symbol = " "
 
 [python]
 format = "[$symbol($version)]($style) "
