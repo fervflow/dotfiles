@@ -7,6 +7,8 @@ MODULE_PACKAGES_ARCH=(keyd)
 MODULE_PACKAGES_DEBIAN=(keyd)
 MODULE_PACKAGES_FEDORA=(keyd)
 MODULE_OMARCHY=safe
+MODULE_PROOT=skip
+MODULE_TERMUX=skip
 
 module_apply() {
   local profile=${KEYD_PROFILE:-default}

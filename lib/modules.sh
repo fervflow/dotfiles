@@ -32,6 +32,8 @@ module_load() {
   MODULE_PACKAGES_FEDORA=()
   MODULE_OS=()
   MODULE_OMARCHY=""
+  MODULE_PROOT=""
+  MODULE_TERMUX=""
   unset -f module_apply module_remove module_status module_install_deps module_check 2>/dev/null || true
 
   # shellcheck disable=SC1090
@@ -49,6 +51,16 @@ module_supported() {
 
   if (( ! IS_OMARCHY )) && [[ ${MODULE_OMARCHY:-} == only ]]; then
     warn "module $MODULE_NAME is Omarchy-only"
+    return 1
+  fi
+
+  if (( IS_PROOT )) && [[ ${MODULE_PROOT:-} == skip ]]; then
+    warn "module $MODULE_NAME is not usable inside a proot guest"
+    return 1
+  fi
+
+  if (( IS_TERMUX )) && [[ ${MODULE_TERMUX:-} == skip ]]; then
+    warn "module $MODULE_NAME is not usable in Termux"
     return 1
   fi
 
@@ -100,6 +112,14 @@ ensure_requirements() {
   if (( DRY_RUN )); then
     warn "dry run: dependencies were not installed"
     return 0
+  fi
+
+  if (( DOTFILES_SKIP_DEPS )); then
+    die "missing required commands: ${missing_cmds[*]} (DOTFILES_SKIP_DEPS=1; install them first)"
+  fi
+
+  if (( DOTFILES_NO_SUDO )) && (( ${#missing_pkgs[@]} > 0 )); then
+    die "missing packages: ${missing_pkgs[*]} (DOTFILES_NO_SUDO=1; install them as root first)"
   fi
 
   if (( ${#missing_pkgs[@]} > 0 )) && { (( INSTALL_DEPS )) || confirm "Install these packages now?" yes; }; then

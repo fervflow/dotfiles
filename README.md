@@ -1,6 +1,7 @@
 # dotfiles
 
-Layered, opt-in dotfiles for Omarchy, Arch/CachyOS, Fedora and Debian.
+Layered, opt-in dotfiles for Omarchy, Arch/CachyOS, Fedora and Debian — including the
+proot/Android guest used by the `slate` tablet installer.
 
 The rule is simple: **Omarchy owns its layer; this repository owns only the
 delta.** Bash stays the login shell. zsh is the interactive shell. GNU Stow is
@@ -13,8 +14,8 @@ git clone git@github.com:fervflow/dotfiles.git
 cd dotfiles
 
 ./bin/dotfiles list
-./bin/dotfiles plan zsh bash-bridge prompt-omp terminal-kitty git
-./bin/dotfiles apply zsh bash-bridge prompt-omp terminal-kitty git
+./bin/dotfiles plan zsh bash-bridge prompt-omp mise terminal-kitty git
+./bin/dotfiles apply zsh bash-bridge prompt-omp mise terminal-kitty git
 ```
 
 `apply` reports missing commands/packages for your distro and asks before
@@ -67,10 +68,11 @@ applies defaults with `--yes`.
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
 | `prompt-omp` | yes | Oh My Posh binary and personal theme; selects OMP |
 | `prompt-starship` | no | optional Starship with an OMP-like theme; selects Starship |
+| `mise` | yes | mise binary for Node/Python/pnpm; the zsh layer activates it |
 | `terminal-kitty` | yes | Kitty settings after Omarchy's theme include |
 | `terminal-alacritty` | no | Alacritty config with theme/personal imports |
 | `git` | yes | personal Git settings through an XDG include |
-| `keyd` | no | keyd mapping; `KEYD_PROFILE=alt` selects the second profile |
+| `keyd` | no | keyd mapping; `KEYD_PROFILE=alt` selects the second profile; skipped under proot/Termux |
 
 The old Alacritty KDE/portal theme-sync scripts and the Apple keyboard script
 remain legacy, explicit files. They are not applied by default.
@@ -150,6 +152,30 @@ KEYD_PROFILE=alt ./bin/dotfiles apply keyd --allow-system
   afterwards.
 - Do not edit `/usr/share/omarchy`; it belongs to the package.
 - The vendored `_omarchy` completion is MIT, from `omarchy-zsh 1.5.0`.
+
+## Android, Termux and proot
+
+The same modules run inside a Termux + proot Linux guest (for example the
+`slate` installer’s Debian or Arch guest). Two environment variables make the
+installer safe there:
+
+```sh
+DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
+  ./bin/dotfiles --yes apply zsh bash-bridge prompt-omp mise terminal-kitty git
+```
+
+- `DOTFILES_SKIP_DEPS=1` never runs a package manager. If a required command is
+  missing, the module fails with a clear message instead of trying `sudo`.
+- `DOTFILES_NO_SUDO=1` suppresses `sudo` for the modules that still need a
+  system change. `keyd` is skipped under proot/Termux because it needs real
+  input devices and systemd.
+- Install the base packages first (the `slate` installer does this): `zsh`,
+  `git`, `fzf`, `kitty`, `curl`, `mise` or the mise installer.
+
+`mise` is the preferred toolchain manager (Node, Python, pnpm). The zsh layer
+activates it in `conf.d/70-tools.zsh`; the `mise` module only ensures the binary
+exists. On the tablet, keep `UV_LINK_MODE=copy` when using uv: proot refuses
+hard links.
 
 ## History
 

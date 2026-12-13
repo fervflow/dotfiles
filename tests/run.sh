@@ -125,6 +125,17 @@ check "bash bridge block is applied" grep -q 'dotfiles:bash-bridge:shell' "$HOME
 "$ROOT/bin/dotfiles" remove bash-bridge >/dev/null
 check_not "bash bridge block is removed" grep -q 'dotfiles:bash-bridge:shell' "$HOME/.bashrc"
 
+# --- module metadata -------------------------------------------------------
+
+check "module list includes mise" bash -c \
+  "'$ROOT/bin/dotfiles' list --no-color | grep -q '^mise '"
+check "plan mise is read-only" bash -c \
+  "'$ROOT/bin/dotfiles' plan mise --no-color >/dev/null"
+module_load keyd
+IS_PROOT=1
+check_not "keyd is skipped under proot" module_supported
+IS_PROOT=0
+
 # --- terminal-kitty --------------------------------------------------------
 
 mkdir -p "$HOME/.config/kitty"

@@ -271,7 +271,7 @@ system_copy() {
     backup=$LAST_BACKUP
   fi
 
-  run sudo install -D -m "$mode" -- "$source" "$target"
+  run_root install -D -m "$mode" -- "$source" "$target"
   checksum=$(sha256sum -- "$source" | awk '{print $1}')
   manifest_record "$module" system "$source" "$target" "$backup" "$checksum"
   ok "system file $target"

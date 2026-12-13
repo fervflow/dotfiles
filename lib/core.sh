@@ -27,6 +27,14 @@ YES=${YES:-0}
 INSTALL_DEPS=${INSTALL_DEPS:-0}
 ALLOW_SYSTEM=${ALLOW_SYSTEM:-0}
 VERBOSE=${VERBOSE:-0}
+DOTFILES_SKIP_DEPS=${DOTFILES_SKIP_DEPS:-0}
+DOTFILES_NO_SUDO=${DOTFILES_NO_SUDO:-0}
+
+if [[ $DOTFILES_NO_SUDO == 1 ]]; then
+  DOTFILES_SUDO=""
+else
+  DOTFILES_SUDO=${DOTFILES_SUDO:-sudo}
+fi
 
 disable_colors() {
   C_RESET=""
@@ -63,6 +71,24 @@ run() {
   fi
 
   "$@"
+}
+
+run_root() {
+  if [[ -n ${DOTFILES_SUDO:-} ]] && have "$DOTFILES_SUDO"; then
+    run "$DOTFILES_SUDO" "$@"
+  else
+    run "$@"
+  fi
+}
+
+run_shell() {
+  local command=$1
+  if (( DRY_RUN )); then
+    printf '%s[plan]%s %s\n' "$C_DIM" "$C_RESET" "$command"
+    return 0
+  fi
+  if (( VERBOSE )); then printf '+ %s\n' "$command"; fi
+  bash -lc "$command"
 }
 
 confirm() {

@@ -59,7 +59,7 @@ module_install_deps() {
     return 0
   fi
 
-  if (( IS_OMARCHY )) && have omarchy && omarchy pkg aur accessible >/dev/null 2>&1; then
+  if (( ! IS_PROOT )) && (( ! DOTFILES_NO_SUDO )) && (( IS_OMARCHY )) && have omarchy && omarchy pkg aur accessible >/dev/null 2>&1; then
     if (( INSTALL_DEPS )) || confirm "Install oh-my-posh-bin from the AUR?" yes; then
       if pkg_install_aur oh-my-posh-bin && have oh-my-posh; then
         ok "installed oh-my-posh from the AUR"

@@ -11,6 +11,19 @@ OS_ID=unknown
 OS_LIKE=""
 OS_FAMILY=unknown
 IS_OMARCHY=0
+IS_TERMUX=0
+IS_PROOT=0
+
+if [[ -n ${TERMUX_VERSION:-} ]] || { [[ -n ${PREFIX:-} ]] && [[ -x ${PREFIX:-}/bin/pkg ]]; }; then
+  IS_TERMUX=1
+fi
+
+if [[ -n ${PD_CONTAINER:-} || -n ${PROOT_TMP_DIR:-} ]]; then
+  IS_PROOT=1
+fi
+case "$(uname -r 2>/dev/null)" in
+  *PRoot*|*proot*) IS_PROOT=1 ;;
+esac
 
 if [[ -r /etc/os-release ]]; then
   # shellcheck disable=SC1091
@@ -25,12 +38,19 @@ case " ${OS_ID} ${OS_LIKE} " in
   *" fedora "*|*" rhel "*) OS_FAMILY=fedora ;;
 esac
 
+# A bare Termux shell has no distro. Do not misclassify a proot guest that
+# inherited TERMUX_VERSION as Termux; the guest usually sets PD_CONTAINER.
+if (( IS_TERMUX && ! IS_PROOT )) && [[ $OS_FAMILY == unknown ]]; then
+  OS_FAMILY=termux
+fi
+
 if [[ -d /usr/share/omarchy || -n ${OMARCHY_PATH:-} ]]; then
   IS_OMARCHY=1
 fi
 
 os_summary() {
-  printf 'os=%s family=%s omarchy=%s\n' "$OS_ID" "$OS_FAMILY" "$IS_OMARCHY"
+  printf 'os=%s family=%s omarchy=%s termux=%s proot=%s\n' \
+    "$OS_ID" "$OS_FAMILY" "$IS_OMARCHY" "$IS_TERMUX" "$IS_PROOT"
 }
 
 pkg_present() {
@@ -54,15 +74,18 @@ pkg_install() {
       if (( IS_OMARCHY )) && have omarchy; then
         run omarchy pkg add "${pkgs[@]}"
       else
-        run sudo pacman -S --needed --noconfirm -- "${pkgs[@]}"
+        run_root pacman -S --needed --noconfirm -- "${pkgs[@]}"
       fi
       ;;
     debian)
-      run sudo apt-get update
-      run sudo apt-get install -y -- "${pkgs[@]}"
+      run_root apt-get update
+      run_root apt-get install -y -- "${pkgs[@]}"
       ;;
     fedora)
-      run sudo dnf install -y -- "${pkgs[@]}"
+      run_root dnf install -y -- "${pkgs[@]}"
+      ;;
+    termux)
+      run pkg install -y -- "${pkgs[@]}"
       ;;
     *)
       error "Unsupported package manager for: ${pkgs[*]}"
@@ -96,15 +119,18 @@ pkg_update() {
       if (( IS_OMARCHY )) && have omarchy; then
         run omarchy update
       else
-        run sudo pacman -Syu
+        run_root pacman -Syu
       fi
       ;;
     debian)
-      run sudo apt-get update
-      run sudo apt-get upgrade
+      run_root apt-get update
+      run_root apt-get upgrade
       ;;
     fedora)
-      run sudo dnf upgrade --refresh
+      run_root dnf upgrade --refresh
+      ;;
+    termux)
+      run pkg upgrade -y
       ;;
     *)
       error "Unsupported update for OS family: $OS_FAMILY"
