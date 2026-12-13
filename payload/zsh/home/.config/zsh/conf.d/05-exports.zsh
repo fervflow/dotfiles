@@ -22,6 +22,12 @@ _dotfiles_path_add() {
 # the mise shims; the duplicate check above keeps repeated sourcing harmless.
 _dotfiles_path_add "$HOME/.local/bin" back
 
+# proot cannot hard-link, so tools that try to save space (uv, pip-style
+# installers) must copy. Set this in the guest shell as well as the installer.
+if [[ -n ${PD_CONTAINER:-} || -n ${PROOT_TMP_DIR:-} ]] || [[ $(uname -r 2>/dev/null) == *PRoot* ]]; then
+  export UV_LINK_MODE="${UV_LINK_MODE:-copy}"
+fi
+
 # Android development, only when the SDK actually exists.
 if [[ -d $HOME/Android/Sdk ]]; then
   export ANDROID_HOME="$HOME/Android/Sdk"
