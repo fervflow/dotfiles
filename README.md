@@ -1,11 +1,18 @@
 # dotfiles
 
-Layered, opt-in dotfiles for Omarchy, Arch/CachyOS, Fedora and Debian — including the
-proot/Android guest used by the `slate` tablet installer.
+Layered, opt-in user configuration for Omarchy, Arch/CachyOS, Fedora, Debian,
+and generic proot guests.
 
-The rule is simple: **Omarchy owns its layer; this repository owns only the
-delta.** Bash stays the login shell. zsh is the interactive shell. GNU Stow is
-not used.
+The rule is simple: **the platform owns its layer; this repository owns only
+the delta.** Bash stays the login shell. zsh is the interactive shell. GNU Stow
+is not used.
+
+On Omarchy the platform is Omarchy. On an Android tablet, the platform is the
+installer that provisions Termux, proot, X11 and the desktop; this repository
+only supplies the portable user layer. The contract used by the brazo tablet
+installer lives at:
+
+<https://github.com/fervflow/brazo/blob/main/docs/dotfiles-contract.md>.
 
 ## Quick start
 
@@ -71,14 +78,11 @@ applies defaults with `--yes`.
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
 | `prompt-omp` | yes | Oh My Posh binary and personal theme; selects OMP |
 | `prompt-starship` | no | optional Starship with an OMP-like theme; selects Starship |
-| `mise` | yes | mise binary for Node/Python/pnpm; the zsh layer activates it |
-| `terminal-kitty` | yes | Kitty settings after Omarchy's theme include |
-| `terminal-alacritty` | no | Alacritty config with theme/personal imports |
+| `mise` | yes | canonical mise binary for Node/Python/pnpm; the zsh layer activates it |
+| `terminal-kitty` | yes | Kitty typography/behavior after the platform theme include |
+| `terminal-alacritty` | no | Alacritty personal config; imports the platform `theme.toml` when present |
 | `git` | yes | personal Git settings through an XDG include |
 | `keyd` | no | keyd mapping; `KEYD_PROFILE=alt` selects the second profile; skipped under proot/Termux |
-
-The old Alacritty KDE/portal theme-sync scripts and the Apple keyboard script
-remain legacy, explicit files. They are not applied by default.
 
 ## How to change values
 
@@ -156,11 +160,12 @@ KEYD_PROFILE=alt ./dotfiles apply keyd --allow-system
 - Do not edit `/usr/share/omarchy`; it belongs to the package.
 - The vendored `_omarchy` completion is MIT, from `omarchy-zsh 1.5.0`.
 
-## Android, Termux and proot
+## proot guests
 
-The same modules run inside a Termux + proot Linux guest (for example the
-`slate` installer’s Debian or Arch guest). Two environment variables make the
-installer safe there:
+The same modules run inside a proot Linux guest, including Termux + proot on
+Android. The platform installer owns Termux, X11, the GPU policy and the base
+packages; this repository owns only the user layer. Two environment variables
+make `apply` safe there:
 
 ```sh
 DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
@@ -172,13 +177,19 @@ DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
 - `DOTFILES_NO_SUDO=1` suppresses `sudo` for the modules that still need a
   system change. `keyd` is skipped under proot/Termux because it needs real
   input devices and systemd.
-- Install the base packages first (the `slate` installer does this): `zsh`,
-  `git`, `fzf`, `kitty`, `curl`, `mise` or the mise installer.
+- The platform installer must preinstall the base commands: `zsh`, `git`,
+  `fzf`, `kitty`, `curl`. `mise` is installed by this repository’s `mise`
+  module, or by the platform’s toolchain profile; either location is valid.
 
 `mise` is the preferred toolchain manager (Node, Python, pnpm). The zsh layer
 activates it in `conf.d/70-tools.zsh`; the `mise` module only ensures the binary
-exists. On the tablet, keep `UV_LINK_MODE=copy` when using uv: proot refuses
+exists. On a proot guest, keep `UV_LINK_MODE=copy` when using uv: proot refuses
 hard links.
+
+The exact module list, environment variables and file-ownership rules used by
+the Android tablet installer are documented in the brazo contract:
+
+<https://github.com/fervflow/brazo/blob/main/docs/dotfiles-contract.md>.
 
 ## History
 

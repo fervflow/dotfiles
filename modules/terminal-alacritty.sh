@@ -1,6 +1,6 @@
 MODULE_NAME=terminal-alacritty
 MODULE_ORDER=60
-MODULE_DESC="Alacritty settings with Omarchy/theme imports and personal fragments"
+MODULE_DESC="Alacritty personal settings; imports a platform theme fragment"
 MODULE_DEFAULT=0
 MODULE_REQUIRES=(alacritty)
 MODULE_PACKAGES_ARCH=(alacritty)
@@ -17,6 +17,9 @@ module_apply() {
     '"~/.config/alacritty/keyboard.toml"'
   )
 
+  # The platform owns palette fragments: Omarchy publishes one at its state
+  # path, while other platforms (for example brazo) write
+  # ~/.config/alacritty/theme.toml. Personal imports always come after it.
   if (( IS_OMARCHY )); then
     imports=('"~/.local/state/omarchy/current/theme/alacritty.toml"' "${imports[@]}")
   elif [[ -r $dir/theme.toml ]]; then

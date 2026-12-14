@@ -155,6 +155,40 @@ check_not "kitty include block is removed" grep -q 'dotfiles:terminal-kitty:fer'
 check "kitty theme include survives removal" grep -q '^include ~/.local/state/omarchy/current/theme/kitty.conf$' "$HOME/.config/kitty/kitty.conf"
 check_not "kitty fragment link is removed" test -L "$HOME/.config/kitty/fer.conf"
 
+# A platform installer (brazo) owns the palette include; dotfiles must preserve
+# it and append the personal fragment after it.
+printf 'include ~/.config/kitty/brazo-theme.conf\n' > "$HOME/.config/kitty/kitty.conf"
+"$ROOT/bin/dotfiles" apply terminal-kitty >/dev/null
+check "platform kitty include is preserved" grep -q '^include ~/.config/kitty/brazo-theme.conf$' "$HOME/.config/kitty/kitty.conf"
+check "personal kitty include follows the platform include" bash -c \
+  "awk '/include ~\\/.config\\/kitty\\/brazo-theme.conf/{p=NR} /dotfiles:terminal-kitty:fer/{f=NR} END{exit !(p && f && p < f)}' '$HOME/.config/kitty/kitty.conf'"
+"$ROOT/bin/dotfiles" remove terminal-kitty >/dev/null
+check "platform kitty include survives removal" grep -q '^include ~/.config/kitty/brazo-theme.conf$' "$HOME/.config/kitty/kitty.conf"
+
+# --- terminal-alacritty ----------------------------------------------------
+
+mkdir -p "$HOME/.config/alacritty"
+printf '# platform palette\n' > "$HOME/.config/alacritty/theme.toml"
+old_omarchy=$IS_OMARCHY
+IS_OMARCHY=0
+module_load terminal-alacritty
+module_apply >/dev/null
+check "alacritty personal imports are linked" test -L "$HOME/.config/alacritty/fer.toml"
+check "platform alacritty theme is imported first" bash -c \
+  "awk '/theme.toml/{t=NR} /fer.toml/{f=NR} END{exit !(t && f && t < f)}' '$HOME/.config/alacritty/alacritty.toml'"
+remove_module terminal-alacritty >/dev/null
+IS_OMARCHY=$old_omarchy
+check "platform alacritty theme survives removal" test -f "$HOME/.config/alacritty/theme.toml"
+check_not "alacritty personal config is removed" test -e "$HOME/.config/alacritty/alacritty.toml"
+
+# --- repository shape ------------------------------------------------------
+
+check "legacy root config tree is gone" test ! -e "$ROOT/.config"
+check "legacy scripts tree is gone" test ! -e "$ROOT/scripts"
+check "legacy user-scripts tree is gone" test ! -e "$ROOT/user-scripts"
+check "legacy user-services tree is gone" test ! -e "$ROOT/user-services"
+check_not "README no longer names the old slate installer" grep -qi 'slate' "$ROOT/README.md"
+
 # --- git -------------------------------------------------------------------
 
 mkdir -p "$HOME/.config/git"

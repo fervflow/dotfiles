@@ -1,6 +1,6 @@
 MODULE_NAME=terminal-kitty
 MODULE_ORDER=50
-MODULE_DESC="Kitty settings layered on top of Omarchy's theme include"
+MODULE_DESC="Personal Kitty settings layered after the platform theme include"
 MODULE_DEFAULT=1
 MODULE_REQUIRES=(kitty)
 MODULE_PACKAGES_ARCH=(kitty)
@@ -16,15 +16,18 @@ module_apply() {
     "$ROOT_DIR/payload/terminal-kitty/home/.config/kitty/fer.conf" \
     "$personal" terminal-kitty || return 1
 
-  # Omarchy's shipped kitty.conf already includes the theme. Only add it when
-  # it is missing; do not remove a pre-existing include on `remove`.
+  # Omarchy's shipped kitty.conf already includes the theme. On other
+  # platforms (for example brazo), the platform installer owns the color
+  # fragment and its include. Only add Omarchy's include when it is missing;
+  # never remove a platform-owned include on `remove`.
   if (( IS_OMARCHY )); then
     ensure_line "$conf" \
       'include ~/.local/state/omarchy/current/theme/kitty.conf' \
       terminal-kitty || return 1
   fi
 
-  # Load the personal fragment after the theme include. The block is idempotent.
+  # Load the personal fragment after the platform theme include. The block is
+  # idempotent and only owns typography/behavior keys, not palette colors.
   append_block "$conf" terminal-kitty fer \
     'include ~/.config/kitty/fer.conf' || return 1
 }
