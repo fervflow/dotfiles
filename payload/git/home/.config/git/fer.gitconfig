@@ -1,0 +1,23 @@
+# Personal Git settings, loaded from ~/.config/git/config with:
+#
+#   [include]
+#       path = ~/.config/git/fer.gitconfig
+#
+# Keeping this as an include preserves Omarchy's shipped XDG git config.
+
+[user]
+	name = Fernando
+	email = fervel1704@gmail.com
+
+[init]
+	defaultBranch = main
+
+# Only relevant to HTTP(S) remotes. This repository uses SSH, so these values
+# do not affect it. They help with slow links and large HTTPS pushes.
+[http]
+	lowSpeedLimit = 1000
+	lowSpeedTime = 60
+	postBuffer = 524288000
+
+[includeIf "gitdir:~/Sources/AssureSoft-internship/"]
+	path = ~/Sources/AssureSoft-internship/.gitconfig

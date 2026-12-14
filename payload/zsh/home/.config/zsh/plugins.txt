@@ -1,0 +1,19 @@
+# Antidote plugin list.
+#
+# Order matters:
+#   1. ez-compinit first, so compinit is deferred until all fpath entries and
+#      compdef calls from the later plugins are queued.
+#   2. zsh-completions before compinit.
+#   3. fzf-tab before autosuggestions and F-Sy-H.
+#   4. F-Sy-H last, so it sees every widget.
+
+mattmc3/ez-compinit
+zsh-users/zsh-completions kind:fpath path:src
+aloxaf/fzf-tab
+
+ohmyzsh/ohmyzsh path:plugins/git
+ohmyzsh/ohmyzsh path:plugins/extract
+ohmyzsh/ohmyzsh path:plugins/sudo
+
+zsh-users/zsh-autosuggestions
+zdharma-continuum/fast-syntax-highlighting

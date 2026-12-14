@@ -1,0 +1,280 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+#
+# dotfiles: layered, opt-in dotfile installer.
+#
+# Omarchy owns its layer. This installer only manages the delta that belongs
+# to this repository, records every target in a manifest, and never uses
+# `stow --adopt`.
+
+set -Eeuo pipefail
+
+ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+export ROOT_DIR
+
+# shellcheck source=../lib/core.sh
+source "$ROOT_DIR/lib/core.sh"
+# shellcheck source=../lib/os.sh
+source "$ROOT_DIR/lib/os.sh"
+# shellcheck source=../lib/manifest.sh
+source "$ROOT_DIR/lib/manifest.sh"
+# shellcheck source=../lib/deploy.sh
+source "$ROOT_DIR/lib/deploy.sh"
+# shellcheck source=../lib/prompt.sh
+source "$ROOT_DIR/lib/prompt.sh"
+# shellcheck source=../lib/modules.sh
+source "$ROOT_DIR/lib/modules.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: dotfiles <command> [modules...] [options]
+
+Commands:
+  list                 List modules and defaults
+  status               Show what is recorded as applied
+  plan [modules...]    Show what apply would do (dry run)
+  apply [modules...]   Apply selected modules (or an interactive selection)
+  remove [modules...]  Remove selected modules using the manifest
+  repair               Re-create missing links and append blocks
+  prompt [value]       Show or select the prompt: ohmyposh, starship, none
+  doctor               Check dependencies, shell state, and syntax
+  bench                Measure bash/zsh startup
+  backup               Back up all currently managed targets
+  menu                 Interactive module selection (default)
+
+Options:
+  -n, --dry-run        Print actions without changing anything
+  -y, --yes            Answer yes to confirmation prompts
+      --force          Back up and replace conflicting targets
+      --install-deps   Install missing required packages without asking
+      --allow-system   Allow system-level modules (keyd)
+      --exclude NAME   Exclude a module (repeatable)
+      --no-color       Disable color output
+      --verbose        Print commands before running them
+  -h, --help           Show this help
+      --version        Show version
+
+Omarchy note:
+  Keep bash as the login shell. The recommended `bash-bridge` module execs
+  zsh from interactive bash after the smoke test; it never runs chsh.
+EOF
+}
+
+ARGS=()
+EXCLUDES=()
+while (( $# > 0 )); do
+  case $1 in
+    -n|--dry-run) DRY_RUN=1 ;;
+    -y|--yes) YES=1 ;;
+    --force) FORCE=1 ;;
+    --install-deps) INSTALL_DEPS=1 ;;
+    --allow-system) ALLOW_SYSTEM=1 ;;
+    --exclude)
+      [[ $# -ge 2 ]] || die "--exclude needs a module name"
+      EXCLUDES+=("$2")
+      shift
+      ;;
+    --no-color) NO_COLOR=1 ;;
+    --verbose) VERBOSE=1 ;;
+    -h|--help) usage; exit 0 ;;
+    --version) printf '%s\n' "dotfiles 2.0.0"; exit 0 ;;
+    --) shift; ARGS+=("$@"); break ;;
+    -*) die "unknown option: $1 (see --help)" ;;
+    *) ARGS+=("$1") ;;
+  esac
+  shift
+done
+
+CMD=${ARGS[0]:-menu}
+MODULES=("${ARGS[@]:1}")
+
+if [[ -n ${NO_COLOR:-} ]]; then
+  disable_colors
+fi
+
+filter_excludes() {
+  local -a filtered=()
+  local module excluded
+  for module in "$@"; do
+    excluded=0
+    for skip in "${EXCLUDES[@]:-}"; do
+      [[ -n $skip && $module == "$skip" ]] && excluded=1
+    done
+    (( excluded )) || filtered+=("$module")
+  done
+  if (( ${#filtered[@]} > 0 )); then
+    printf '%s\n' "${filtered[@]}"
+  fi
+}
+
+resolve_selected() {
+  local -a requested=("$@")
+  local -a selected=()
+
+  if (( ${#requested[@]} == 0 )); then
+    mapfile -t selected < <(resolve_modules)
+  else
+    mapfile -t selected < <(filter_excludes "${requested[@]}")
+  fi
+
+  if (( ${#selected[@]} > 0 )); then
+    printf '%s\n' "${selected[@]}"
+  fi
+}
+
+doctor() {
+  local failed=0
+  state_init
+
+  info "System"
+  os_summary
+
+  info "Login shell"
+  if [[ ${SHELL:-} == */bash ]]; then
+    ok "login shell is bash (safe for Omarchy)"
+  else
+    warn "login shell is ${SHELL:-unknown}; Omarchy expects bash as the login shell"
+    warn "do not use chsh; use the terminal bridge instead"
+  fi
+
+  info "Required commands"
+  local cmd
+  for cmd in bash zsh git curl; do
+    if have "$cmd"; then ok "$cmd"; else warn "$cmd missing"; failed=1; fi
+  done
+
+  info "Optional commands"
+  for cmd in antidote oh-my-posh starship fzf zoxide mise eza bat fd gum; do
+    if have "$cmd"; then printf '  %-12s %s\n' "$cmd" "$(command -v "$cmd")"; else printf '  %-12s %s\n' "$cmd" "(missing)"; fi
+  done
+
+  info "Syntax"
+  local file
+  while IFS= read -r -d '' file; do
+    if ! bash -n "$file"; then
+      error "bash syntax: $file"
+      failed=1
+    fi
+  done < <(find "$ROOT_DIR" -path "$ROOT_DIR/.git" -prune -o -type f -name '*.sh' -print0)
+
+  if have zsh; then
+    while IFS= read -r -d '' file; do
+      if ! zsh -n "$file"; then
+        error "zsh syntax: $file"
+        failed=1
+      fi
+    done < <(find "$ROOT_DIR/payload/zsh" -type f \( -name '*.zsh' -o -name '.zshrc' -o -name '.zprofile' \) -print0)
+  else
+    warn "zsh not installed; skipping zsh syntax checks"
+  fi
+
+  info "Manifest"
+  if [[ -s $MANIFEST_FILE ]]; then
+    printf '%s\n' "$(status_modules)"
+  else
+    printf '  empty\n'
+  fi
+
+  if (( failed )); then
+    error "doctor found problems"
+    return 1
+  fi
+  ok "doctor found no blocking problems"
+}
+
+bench() {
+  local i
+  local runs=${DOTFILES_BENCH_RUNS:-10}
+
+  info "bash -i -c exit ($runs runs)"
+  TIMEFORMAT='%3R'
+  for ((i = 0; i < runs; i++)); do
+    { time bash -i -c exit >/dev/null 2>&1; } 2>&1
+  done
+
+  if have zsh; then
+    info "zsh -i -c exit ($runs runs)"
+    for ((i = 0; i < runs; i++)); do
+      { time zsh -i -c exit >/dev/null 2>&1; } 2>&1
+    done
+  else
+    warn "zsh not installed; skipping zsh startup measurement"
+  fi
+}
+
+backup_managed() {
+  local ts target
+  state_init
+  backup_session_init
+
+  while IFS=$'\t' read -r ts _ _ _ target _ _; do
+    [[ -n ${target:-} ]] || continue
+    backup_path "$target" >/dev/null || true
+  done < <(cat "$MANIFEST_FILE")
+
+  ok "backups in $BACKUP_ROOT/$BACKUP_SESSION"
+}
+
+case $CMD in
+  list)
+    state_init
+    print_module_list
+    ;;
+  status)
+    state_init
+    status_modules
+    ;;
+  plan)
+    DRY_RUN=1
+    state_init
+    mapfile -t SELECTED < <(resolve_selected "${MODULES[@]}")
+    apply_selected "${SELECTED[@]}"
+    ;;
+  apply)
+    acquire_lock
+    backup_session_init
+    mapfile -t SELECTED < <(resolve_selected "${MODULES[@]}")
+    apply_selected "${SELECTED[@]}"
+    ;;
+  remove)
+    acquire_lock
+    mapfile -t SELECTED < <(resolve_selected "${MODULES[@]}")
+    remove_selected "${SELECTED[@]}"
+    ;;
+  repair)
+    acquire_lock
+    module_name=""
+    while IFS=$'\t' read -r _ module_name _ _ _ _ _; do
+      [[ -n ${module_name:-} ]] || continue
+      printf '%s\n' "$module_name"
+    done < <(cat "$MANIFEST_FILE") | sort -u | while IFS= read -r module_name; do
+      info "Repairing $module_name"
+      apply_module "$module_name" || warn "repair failed for $module_name"
+    done
+    ;;
+  prompt)
+    case ${MODULES[0]:-status} in
+      status|"") prompt_selection_status ;;
+      starship|ohmyposh|omp|none) set_prompt_selection "${MODULES[0]}" ;;
+      *) die "unknown prompt: ${MODULES[0]} (use ohmyposh, starship or none)" ;;
+    esac
+    ;;
+  doctor)
+    doctor
+    ;;
+  bench)
+    bench
+    ;;
+  backup)
+    acquire_lock
+    backup_managed
+    ;;
+  menu)
+    acquire_lock
+    mapfile -t SELECTED < <(resolve_selected)
+    apply_selected "${SELECTED[@]}"
+    ;;
+  *)
+    die "unknown command: $CMD (see --help)"
+    ;;
+esac
