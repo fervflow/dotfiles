@@ -9,16 +9,21 @@ is not used.
 
 On Omarchy the platform is Omarchy. On an Android tablet, the platform is the
 installer that provisions Termux, proot, X11 and the desktop; this repository
-only supplies the portable user layer. The contract used by the brazo tablet
-installer lives at:
+only supplies the portable user layer. The brazo installer treats dotfiles as an
+optional post-install step (off by default), never as a core phase. The contract
+used by the brazo tablet installer lives at:
 
 <https://github.com/fervflow/brazo/blob/main/docs/dotfiles-contract.md>.
 
 ## Quick start
 
 ```sh
-git clone git@github.com:fervflow/dotfiles.git
-cd dotfiles
+# SSH
+git clone git@github.com:fervflow/dotfiles.git ~/dotfiles
+# or HTTPS
+git clone https://github.com/fervflow/dotfiles.git ~/dotfiles
+
+cd ~/dotfiles
 
 ./dotfiles list
 ./dotfiles plan zsh bash-bridge prompt-omp mise terminal-kitty git
@@ -178,8 +183,10 @@ DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
   system change. `keyd` is skipped under proot/Termux because it needs real
   input devices and systemd.
 - The platform installer must preinstall the base commands: `zsh`, `git`,
-  `fzf`, `kitty`, `curl`. `mise` is installed by this repository’s `mise`
-  module, or by the platform’s toolchain profile; either location is valid.
+  `fzf`, `kitty`, `curl`. brazo’s `toolchain` profile installs `mise`; when
+  dotfiles runs later as the optional post-install step, its `mise` module
+  detects the binary and records it. On other platforms the `mise` module
+  remains the installer.
 
 `mise` is the preferred toolchain manager (Node, Python, pnpm). The zsh layer
 activates it in `conf.d/70-tools.zsh`; the `mise` module only ensures the binary

@@ -13,9 +13,10 @@ module_install_deps() {
     return 0
   fi
 
-  # A platform installer may preinstall mise for its toolchain profile. This
-  # module remains the canonical user-level installer and integration point;
-  # when the binary already exists it only records that expectation.
+  # A platform installer (for example brazo's toolchain profile) may preinstall
+  # mise before this module runs in the optional post-install step. This module
+  # remains the canonical installer for standalone use; when the binary already
+  # exists it only records that expectation.
   info "mise is not installed"
   if (( DRY_RUN )); then
     printf '  would install mise to ~/.local/bin with https://mise.run\n'
