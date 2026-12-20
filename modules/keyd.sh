@@ -9,6 +9,7 @@ MODULE_PACKAGES_FEDORA=(keyd)
 MODULE_OMARCHY=safe
 MODULE_PROOT=skip
 MODULE_TERMUX=skip
+MODULE_BRAZO_NATIVE=skip
 
 module_apply() {
   local profile=${KEYD_PROFILE:-default}

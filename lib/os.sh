@@ -13,6 +13,14 @@ OS_FAMILY=unknown
 IS_OMARCHY=0
 IS_TERMUX=0
 IS_PROOT=0
+IS_BRAZO_NATIVE=0
+
+# Brazo Native is the native Android app runtime: no proot, but the guest is a
+# phone app with no systemd, no user namespaces and no root. `/etc/brazo` is
+# owned by the platform image and BRAZO_ROOT is set by the app.
+if [[ -n ${BRAZO_ROOT:-} && -r /etc/brazo/brazo-env.sh ]]; then
+  IS_BRAZO_NATIVE=1
+fi
 
 if [[ -n ${TERMUX_VERSION:-} ]] || { [[ -n ${PREFIX:-} ]] && [[ -x ${PREFIX:-}/bin/pkg ]]; }; then
   IS_TERMUX=1
@@ -49,8 +57,8 @@ if [[ -d /usr/share/omarchy || -n ${OMARCHY_PATH:-} ]]; then
 fi
 
 os_summary() {
-  printf 'os=%s family=%s omarchy=%s termux=%s proot=%s\n' \
-    "$OS_ID" "$OS_FAMILY" "$IS_OMARCHY" "$IS_TERMUX" "$IS_PROOT"
+  printf 'os=%s family=%s omarchy=%s termux=%s proot=%s brazo_native=%s\n' \
+    "$OS_ID" "$OS_FAMILY" "$IS_OMARCHY" "$IS_TERMUX" "$IS_PROOT" "$IS_BRAZO_NATIVE"
 }
 
 pkg_present() {

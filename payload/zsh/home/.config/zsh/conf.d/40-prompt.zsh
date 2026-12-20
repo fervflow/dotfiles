@@ -1,10 +1,19 @@
 # Prompt selection.
 #
 # Default: Oh My Posh with the personal theme.
-# Opt-in: Starship with the OMP-like theme in this directory.
+# Brazo Native: Starship with the theme in this directory (the image provides
+# Starship and not Oh My Posh).
+# Opt-in: Starship on other platforms.
 # Set DOTFILES_PROMPT in ~/.config/zsh/local.env (or the environment).
 
-typeset -g DOTFILES_PROMPT="${DOTFILES_PROMPT:-ohmyposh}"
+if [[ -z ${DOTFILES_PROMPT:-} ]]; then
+  if [[ -n ${BRAZO_ROOT:-} && -r /etc/brazo/brazo-env.sh ]]; then
+    DOTFILES_PROMPT=starship
+  else
+    DOTFILES_PROMPT=ohmyposh
+  fi
+fi
+typeset -g DOTFILES_PROMPT
 
 _dotfiles_minimal_prompt() {
   PROMPT='%F{blue}%~%f %# '

@@ -33,6 +33,8 @@ source "$ROOT/lib/core.sh"
 source "$ROOT/lib/os.sh"
 # shellcheck source=../lib/manifest.sh
 source "$ROOT/lib/manifest.sh"
+# shellcheck source=../lib/prompt.sh
+source "$ROOT/lib/prompt.sh"
 # shellcheck source=../lib/deploy.sh
 source "$ROOT/lib/deploy.sh"
 # shellcheck source=../lib/modules.sh
@@ -140,6 +142,38 @@ module_load keyd
 IS_PROOT=1
 check_not "keyd is skipped under proot" module_supported
 IS_PROOT=0
+
+# --- mise binary path ------------------------------------------------------
+
+mkdir -p "$TMP/bin"
+printf '#!/bin/sh\necho mise 0.0-test\n' > "$TMP/bin/mise"
+chmod +x "$TMP/bin/mise"
+printf '1\tmise\tmeta\thttps://mise.run\t%s\t-\t-\n' "$HOME/.local/bin/mise" >> "$MANIFEST_FILE"
+module_load mise
+module_apply >/dev/null
+check "mise records the binary found on PATH" bash -c \
+  "awk -F'\t' -v t='$TMP/bin/mise' '\$2==\"mise\" && \$5==t {found=1} END{exit !found}' '$MANIFEST_FILE'"
+check "mise apply drops the stale ~/.local/bin entry" bash -c \
+  "! awk -F'\t' -v t='$HOME/.local/bin/mise' '\$2==\"mise\" && \$5==t {found=1} END{exit !found}' '$MANIFEST_FILE'"
+check "mise status is applied" bash -c \
+  "'$ROOT/bin/dotfiles' status | grep -Eq '^mise +applied'"
+
+# --- Brazo Native platform defaults ---------------------------------------
+
+IS_BRAZO_NATIVE=1
+module_load prompt-starship
+check "Brazo Native defaults to prompt-starship" test "$MODULE_DEFAULT" = 1
+module_load prompt-omp
+check "Brazo Native does not default to prompt-omp" test "$MODULE_DEFAULT" = 0
+module_load keyd
+check_not "keyd is skipped under Brazo Native" module_supported
+check "Brazo Native default prompt is starship" test "$(prompt_default)" = starship
+IS_BRAZO_NATIVE=0
+module_load prompt-omp
+check "other platforms still default to prompt-omp" test "$MODULE_DEFAULT" = 1
+module_load prompt-starship
+check "other platforms do not default to prompt-starship" test "$MODULE_DEFAULT" = 0
+check "other platforms default prompt is ohmyposh" test "$(prompt_default)" = ohmyposh
 
 # --- terminal-kitty --------------------------------------------------------
 

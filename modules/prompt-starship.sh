@@ -1,7 +1,11 @@
 MODULE_NAME=prompt-starship
 MODULE_ORDER=40
-MODULE_DESC="Optional Starship prompt with a theme close to the personal OMP theme"
-MODULE_DEFAULT=0
+MODULE_DESC="Starship prompt with a theme close to the personal OMP theme"
+if (( ${IS_BRAZO_NATIVE:-0} )); then
+  MODULE_DEFAULT=1
+else
+  MODULE_DEFAULT=0
+fi
 MODULE_REQUIRES=(starship)
 MODULE_PACKAGES_ARCH=(starship)
 MODULE_PACKAGES_DEBIAN=(starship)

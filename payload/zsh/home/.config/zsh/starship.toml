@@ -1,7 +1,7 @@
 # Starship theme close to the personal Oh My Posh theme.
 #
-# This file is opt-in: select it with `./bin/dotfiles prompt starship`.
-# It is used only when DOTFILES_PROMPT=starship.
+# Brazo Native selects this prompt by default; elsewhere it is opt-in with
+# `./dotfiles prompt starship`. It is used when DOTFILES_PROMPT=starship.
 #
 # The layout mirrors OMP: plain bold-blue path, italic magenta branch,
 # per-status git colors, a two-line prompt, execution time, language versions

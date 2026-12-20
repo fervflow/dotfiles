@@ -34,6 +34,7 @@ module_load() {
   MODULE_OMARCHY=""
   MODULE_PROOT=""
   MODULE_TERMUX=""
+  MODULE_BRAZO_NATIVE=""
   unset -f module_apply module_remove module_status module_install_deps module_check 2>/dev/null || true
 
   # shellcheck disable=SC1090
@@ -61,6 +62,11 @@ module_supported() {
 
   if (( IS_TERMUX )) && [[ ${MODULE_TERMUX:-} == skip ]]; then
     warn "module $MODULE_NAME is not usable in Termux"
+    return 1
+  fi
+
+  if (( IS_BRAZO_NATIVE )) && [[ ${MODULE_BRAZO_NATIVE:-} == skip ]]; then
+    warn "module $MODULE_NAME is not usable in Brazo Native"
     return 1
   fi
 

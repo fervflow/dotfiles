@@ -57,6 +57,17 @@ manifest_entries_for() {
   awk -F'\t' -v m="$module" '$2 == m { print }' "$MANIFEST_FILE"
 }
 
+manifest_remove_entry() {
+  local module=$1 strategy=$2 target=$3 tmp
+  (( DRY_RUN )) && return 0
+  [[ -r $MANIFEST_FILE ]] || return 0
+
+  tmp=$(mktemp)
+  awk -F'\t' -v m="$module" -v s="$strategy" -v t="$target" \
+    '!($2 == m && $3 == s && $5 == t)' "$MANIFEST_FILE" > "$tmp"
+  mv -- "$tmp" "$MANIFEST_FILE"
+}
+
 manifest_remove_entries_for() {
   local module=$1 tmp
   [[ -r $MANIFEST_FILE ]] || return 0

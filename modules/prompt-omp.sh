@@ -1,7 +1,11 @@
 MODULE_NAME=prompt-omp
 MODULE_ORDER=30
 MODULE_DESC="Oh My Posh binary and the personal prompt theme"
-MODULE_DEFAULT=1
+if (( ${IS_BRAZO_NATIVE:-0} )); then
+  MODULE_DEFAULT=0
+else
+  MODULE_DEFAULT=1
+fi
 MODULE_REQUIRES=(curl)
 MODULE_PACKAGES_ARCH=(curl)
 MODULE_PACKAGES_DEBIAN=(curl)

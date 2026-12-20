@@ -25,18 +25,27 @@ prompt_file_value() {
   printf '%s\n' "$value"
 }
 
+prompt_default() {
+  if (( ${IS_BRAZO_NATIVE:-0} )); then
+    printf 'starship\n'
+  else
+    printf 'ohmyposh\n'
+  fi
+}
+
 prompt_selection_status() {
-  local file value env_value effective
+  local file value env_value effective default
   file=$(prompt_env_file)
   value=$(prompt_file_value || true)
   env_value=${DOTFILES_PROMPT:-}
-  effective=${env_value:-${value:-ohmyposh}}
+  default=$(prompt_default)
+  effective=${env_value:-${value:-$default}}
 
   printf 'Prompt file: %s\n' "$file"
   if [[ -n $value ]]; then
     printf 'File value:   %s\n' "$value"
   else
-    printf 'File value:   (not set; default is ohmyposh)\n'
+    printf 'File value:   (not set; default is %s)\n' "$default"
   fi
   if [[ -n $env_value ]]; then
     printf 'Environment:  %s (overrides the file)\n' "$env_value"

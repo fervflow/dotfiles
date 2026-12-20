@@ -1,17 +1,18 @@
 # dotfiles
 
 Layered, opt-in user configuration for Omarchy, Arch/CachyOS, Fedora, Debian,
-and generic proot guests.
+generic proot guests and Brazo Native (native Ubuntu arm64 guest).
 
 The rule is simple: **the platform owns its layer; this repository owns only
 the delta.** Bash stays the login shell. zsh is the interactive shell. GNU Stow
 is not used.
 
-On Omarchy the platform is Omarchy. On an Android tablet, the platform is the
-installer that provisions Termux, proot, X11 and the desktop; this repository
-only supplies the portable user layer. The brazo installer treats dotfiles as an
-optional post-install step (off by default), never as a core phase. The contract
-used by the brazo tablet installer lives at:
+On Omarchy the platform is Omarchy. On an Android tablet, the original brazo
+installer provisions Termux, proot, X11 and the desktop; Brazo Native runs a
+native Ubuntu 26.04 arm64 guest without proot. This repository supplies only the
+portable user layer for both. They treat dotfiles as an optional post-install
+step (off by default), never as a core phase. The contract used by the original
+brazo tablet installer lives at:
 
 <https://github.com/fervflow/brazo/blob/main/docs/dotfiles-contract.md>.
 
@@ -81,8 +82,8 @@ applies defaults with `--yes`.
 |---|---|---|
 | `zsh` | yes | zsh entrypoint, layered config, Antidote, F-Sy-H, fzf-tab |
 | `bash-bridge` | yes | launch zsh from interactive bash without `chsh` |
-| `prompt-omp` | yes | Oh My Posh binary and personal theme; selects OMP |
-| `prompt-starship` | no | optional Starship with an OMP-like theme; selects Starship |
+| `prompt-omp` | yes (no on Brazo Native) | Oh My Posh binary and personal theme; selects OMP |
+| `prompt-starship` | no (yes on Brazo Native) | Starship with an OMP-like theme; selects Starship |
 | `mise` | yes | canonical mise binary for Node/Python/pnpm; the zsh layer activates it |
 | `terminal-kitty` | yes | Kitty typography/behavior after the platform theme include |
 | `terminal-alacritty` | no | Alacritty personal config; imports the platform `theme.toml` when present |
@@ -197,6 +198,33 @@ The exact module list, environment variables and file-ownership rules used by
 the Android tablet installer are documented in the brazo contract:
 
 <https://github.com/fervflow/brazo/blob/main/docs/dotfiles-contract.md>.
+
+## Brazo Native
+
+Brazo Native runs the same user layer inside the native Ubuntu 26.04 arm64
+guest of the Android app (no proot, no systemd and no root). The platform image
+provides `zsh`, `git`, `fzf`, `kitty`, `curl`, `starship` and `mise`
+(`/usr/local/bin`). Its `brazo-dotfiles` helper clones this repository into
+`~/dotfiles` and runs the installer directly from the guest shell:
+
+```sh
+DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 UV_LINK_MODE=copy \
+  ./dotfiles --yes apply zsh bash-bridge prompt-starship mise terminal-kitty git
+```
+
+- Brazo Native is detected from `BRAZO_ROOT` plus `/etc/brazo/brazo-env.sh`.
+  `prompt-starship` is then the default prompt module and `prompt-omp` is not;
+  the zsh prompt also defaults to Starship while `DOTFILES_PROMPT` is unset.
+- `keyd` is skipped: it needs systemd and real input devices.
+- The `mise` module records the binary found on `PATH` (for example
+  `/usr/local/bin/mise`) instead of assuming `~/.local/bin/mise`, so
+  `./dotfiles status` is clean when the platform provides it.
+- Scripts and compiled programs in `$HOME` execute directly from the guest
+  shell. The runtime hook starts them through the image loader instead of
+  asking Android to execute files in app storage; use `./dotfiles`, not
+  `bash ./dotfiles`.
+- The platform owns the Kitty palette include; `terminal-kitty` only adds the
+  personal fragment after it.
 
 ## History
 

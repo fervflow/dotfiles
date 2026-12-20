@@ -43,9 +43,23 @@ module_apply() {
     return 1
   fi
 
+  local mise_bin
+  mise_bin=$(type -P mise)
+  if [[ -z $mise_bin ]]; then
+    error "mise is not an executable on PATH"
+    return 1
+  fi
+
+  # A platform installer may provide mise outside ~/.local/bin. Record the
+  # binary that is actually used, and drop the old ~/.local/bin entry from
+  # earlier module versions so `status` stays clean.
+  if [[ $mise_bin != "$HOME/.local/bin/mise" ]]; then
+    manifest_remove_entry mise meta "$HOME/.local/bin/mise"
+  fi
+
   # The zsh layer activates mise in conf.d/70-tools.zsh. This module only owns
   # the binary and records that the integration is expected.
-  manifest_record mise meta "https://mise.run" "$HOME/.local/bin/mise" "" ""
-  ok "mise $(mise --version 2>/dev/null | head -1)"
+  manifest_record mise meta "https://mise.run" "$mise_bin" "" ""
+  ok "mise $(mise --version 2>/dev/null | head -1) ($mise_bin)"
   printf '  Global tools: mise use -g node@lts; mise use -g python@3.13\n'
 }
