@@ -138,6 +138,11 @@ check "module list includes mise" bash -c \
   "'$ROOT/bin/dotfiles' list --no-color | grep -q '^mise '"
 check "plan mise is read-only" bash -c \
   "'$ROOT/bin/dotfiles' plan mise --no-color >/dev/null"
+module_load zsh
+check "zsh requires eza" eval '[[ " ${MODULE_REQUIRES[*]} " == *" eza "* ]]'
+check "zsh requires zoxide" eval '[[ " ${MODULE_REQUIRES[*]} " == *" zoxide "* ]]'
+check "zsh debian packages include eza and zoxide" eval \
+  '[[ " ${MODULE_PACKAGES_DEBIAN[*]} " == *" eza "* && " ${MODULE_PACKAGES_DEBIAN[*]} " == *" zoxide "* ]]'
 module_load keyd
 IS_PROOT=1
 check_not "keyd is skipped under proot" module_supported

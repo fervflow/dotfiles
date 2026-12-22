@@ -184,10 +184,12 @@ DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 \
   system change. `keyd` is skipped under proot/Termux because it needs real
   input devices and systemd.
 - The platform installer must preinstall the base commands: `zsh`, `git`,
-  `fzf`, `kitty`, `curl`. brazo’s `toolchain` profile installs `mise`; when
-  dotfiles runs later as the optional post-install step, its `mise` module
-  detects the binary and records it. On other platforms the `mise` module
-  remains the installer.
+  `fzf`, `kitty`, `curl`, `eza` and `zoxide`. brazo’s `toolchain` profile
+  installs `mise`; when dotfiles runs later as the optional post-install step,
+  its `mise` module detects the binary and records its path. On other platforms
+  the `mise` module remains the installer, and a normal `./dotfiles apply`
+  offers to install the `zsh` module's missing packages (`eza`, `zoxide`, …)
+  through the distro package manager.
 
 `mise` is the preferred toolchain manager (Node, Python, pnpm). The zsh layer
 activates it in `conf.d/70-tools.zsh`; the `mise` module only ensures the binary
@@ -203,9 +205,10 @@ the Android tablet installer are documented in the brazo contract:
 
 Brazo Native runs the same user layer inside the native Ubuntu 26.04 arm64
 guest of the Android app (no proot, no systemd and no root). The platform image
-provides `zsh`, `git`, `fzf`, `kitty`, `curl`, `starship` and `mise`
-(`/usr/local/bin`). Its `brazo-dotfiles` helper clones this repository into
-`~/dotfiles` and runs the installer directly from the guest shell:
+provides `zsh`, `git`, `fzf`, `kitty`, `curl`, `starship`, `mise`, `eza` and
+`zoxide` (`/usr/local/bin` for the standalone binaries). Its `brazo-dotfiles`
+helper clones this repository into `~/dotfiles` and runs the installer directly
+from the guest shell:
 
 ```sh
 DOTFILES_SKIP_DEPS=1 DOTFILES_NO_SUDO=1 UV_LINK_MODE=copy \

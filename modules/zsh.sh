@@ -2,10 +2,10 @@ MODULE_NAME=zsh
 MODULE_ORDER=10
 MODULE_DESC="Zsh interactive shell (Antidote, F-Sy-H, fzf-tab, layered config)"
 MODULE_DEFAULT=1
-MODULE_REQUIRES=(zsh git fzf)
-MODULE_PACKAGES_ARCH=(zsh fzf git)
-MODULE_PACKAGES_DEBIAN=(zsh fzf git)
-MODULE_PACKAGES_FEDORA=(zsh fzf git)
+MODULE_REQUIRES=(zsh git fzf eza zoxide)
+MODULE_PACKAGES_ARCH=(zsh fzf git eza zoxide)
+MODULE_PACKAGES_DEBIAN=(zsh fzf git eza zoxide)
+MODULE_PACKAGES_FEDORA=(zsh fzf git eza zoxide)
 MODULE_OMARCHY=safe
 
 module_install_deps() {
